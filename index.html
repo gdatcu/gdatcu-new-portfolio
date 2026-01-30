@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>George Datcu | QA Engineer • Trainer • Mentor</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+	<link rel="icon" type="image/x-icon" href="favicon.ico">
+	<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+	<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body class="tech-theme">
+    <div class="bg-glow"></div>
+    <canvas id="cursorCanvas"></canvas>
+
+    <nav class="glass-nav" id="navbar">
+        <div class="nav-content">
+            <div class="logo">GEORGE DATCU<span>.</span></div>
+            <div class="nav-links" id="navLinks">
+                <a href="#about" class="nav-link">About</a>
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#course" class="nav-link">Course</a>
+                <a href="#work" class="nav-link">Projects</a>
+                <a href="#contact" class="nav-btn">Contact</a>
+            </div>
+            <button class="menu-toggle" id="mobileMenu" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-text">
+                    <div class="badge" data-animate>Available for Projects</div>
+                    <h1 data-animate>Engineering <span class="gradient-text">Quality</span> at Scale</h1>
+                    <p class="lead" data-animate>Fullstack QA Automation Engineer, Technical Trainer, and Career Mentor. I help organizations build robust automation frameworks while empowering QA professionals to advance their careers through personalized mentorship and technical training.</p>
+                    <div class="cta-group" data-animate>
+                        <a href="#work" class="btn-primary">View Projects</a>
+                        <a href="#contact" class="btn-outline">Get in Touch</a>
+                    </div>
+                </div>
+                <div class="hero-visual" data-animate>
+                    <div class="image-wrapper">
+                        <img src="profile.jpg" alt="George Datcu" class="profile-img">
+                        <div class="image-glow"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="about" class="about">
+        <div class="container">
+            <div class="about-content">
+                <h2 class="section-title" data-animate>About Me<span>.</span></h2>
+                <p data-animate>I'm a fullstack QA automation engineer with a passion for building quality into every line of code. Over the years, I've realized that my greatest impact comes not just from writing tests, but from sharing knowledge and helping others grow.</p>
+                <p data-animate>Today, I combine my technical expertise with a commitment to mentorship and education. Whether you're looking to implement enterprise automation frameworks, upskill your team, or accelerate your career in QA, I'm here to help you succeed.</p>
+                <div class="skills-grid">
+                    <div class="skill-category" data-animate>
+                        <h4>Testing Expertise</h4>
+                        <ul>
+                            <li>E2E & UI Automation</li>
+                            <li>API Testing</li>
+                            <li>Performance Testing</li>
+                            <li>Mobile Testing</li>
+                        </ul>
+                    </div>
+                    <div class="skill-category" data-animate>
+                        <h4>Tech Stack</h4>
+                        <ul>
+                            <li>Cypress, Playwright, Selenium</li>
+                            <li>RestAssured, Postman</li>
+                            <li>K6, JMeter</li>
+							<li>Java</li>
+                            <li>Python, JavaScript, TypeScript</li>
+                        </ul>
+                    </div>
+                    <div class="skill-category" data-animate>
+                        <h4>DevOps & CI/CD</h4>
+                        <ul>
+                            <li>Jenkins, GitHub Actions, GitLab CI</li>
+                            <li>Docker, Kubernetes</li>
+                            <li>GCP, AWS, Azure</li>
+                            <li>Test Reporting & Analytics</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="services">
+        <div class="container">
+            <h2 class="section-title" data-animate>My Services<span>.</span></h2>
+            <p class="section-subtitle" data-animate>Three complementary services to support your QA journey</p>
+            <div class="services-grid">
+                <div class="glass-card" data-animate>
+                    <div class="card-header">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                        <h3>QA Automation Engineering</h3>
+                    </div>
+                    <p>Enterprise-grade test automation frameworks and quality assurance solutions that scale with your business.</p>
+                    <ul class="service-list">
+                        <li>UI & E2E Automation (Cypress, Playwright, Selenium)</li>
+                        <li>API & Backend Testing (RestAssured, Postman)</li>
+                        <li>Performance & Load Testing (K6, JMeter)</li>
+                        <li>CI/CD Integration (Jenkins, GitHub Actions)</li>
+                        <li>Test Strategy & Architecture</li>
+                        <li>Framework Design & Implementation</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card" data-animate>
+                    <div class="card-header">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                        <h3>Technical Training</h3>
+                    </div>
+                    <p>Comprehensive QA bootcamps and workshops designed to upskill teams and individuals in modern testing practices.</p>
+                    <ul class="service-list">
+                        <li>Automation Framework Workshops</li>
+                        <li>Test Strategy & Planning Sessions</li>
+                        <li>Company-Wide QA Training Programs</li>
+                        <li>Hands-on Labs & Real-World Projects</li>
+                        <li>Best Practices & Code Reviews</li>
+                        <li>Custom Curriculum Development</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card" data-animate>
+                    <div class="card-header">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <h3>Career Mentorship</h3>
+                    </div>
+                    <p>Personalized guidance to accelerate your QA career and land your dream role through strategic coaching and interview preparation.</p>
+                    <ul class="service-list">
+                        <li>Career Roadmap Planning</li>
+                        <li>Technical Interview Preparation</li>
+                        <li>CV & LinkedIn Profile Optimization</li>
+                        <li>1:1 Coaching Sessions</li>
+                        <li>Salary Negotiation Strategies</li>
+                        <li>Portfolio & Project Guidance</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="course" class="course">
+        <div class="container">
+            <h2 class="section-title" data-animate>Featured Course<span>.</span></h2>
+            <p class="section-subtitle" data-animate>Professional training developed in collaboration with industry experts</p>
+
+            <div class="course-card glass-card" data-animate>
+                <div class="course-badge">In Collaboration with Skillab</div>
+                <div class="course-content">
+                    <div class="course-info">
+                        <h3>QA Automation Tester - Comprehensive Course</h3>
+                        <p>A complete, hands-on automation testing course designed to take you from fundamentals to advanced techniques. Developed in collaboration with Skillab, this course covers modern testing frameworks, best practices, and real-world scenarios to prepare you for a successful career in QA automation.</p>
+                        <ul class="course-highlights">
+                            <li>End-to-end automation testing strategies</li>
+                            <li>Modern frameworks and tools (Cypress, Selenium, API testing)</li>
+                            <li>CI/CD integration and DevOps practices</li>
+                            <li>Real-world projects and hands-on labs</li>
+                            <li>Industry best practices and design patterns</li>
+                        </ul>
+                        <a href="https://skillab.ro/lecture/1259-testare-automata" target="_blank" class="btn-primary course-btn">
+                            View Course
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; margin-left: 8px; vertical-align: middle;">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                <polyline points="15 3 21 3 21 9"/>
+                                <line x1="10" y1="14" x2="21" y2="3"/>
+                            </svg>
+                        </a>
+                    </div>
+                    <div class="course-visual">
+                        <div class="course-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                                <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="work" class="work">
+        <div class="container">
+            <h2 class="section-title" data-animate>Featured Projects<span>.</span></h2>
+            <p class="section-subtitle" data-animate>AI-driven tools and complex QA sandboxes built for modern engineering teams</p>
+          
+            <h3 class="category-title" data-animate>AI & Modern Tooling</h3>
+            <div class="project-list">
+                <div class="project-card glass-card" data-animate>
+                    <div class="project-header">
+                        <div class="project-meta">
+                            <span class="project-label">AI Migration Tool</span>
+                            <h3>Gherkin to Playwright Assistant</h3>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/gdatcu/gherkin-to-playwright.git" target="_blank" class="project-link" title="View Code">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                </svg>
+                            </a>
+                            <a href="https://gherkin-to-playwright.pages.dev/" target="_blank" class="project-link" title="Live Demo">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <p>AI-powered migration tool that intelligently parses Gherkin syntax and maps it to Playwright APIs. Reduces manual effort in modernizing legacy test repositories through generative AI integration.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">Generative AI</span>
+                        <span class="tech-tag">TypeScript</span>
+                        <span class="tech-tag">Cloudflare D1</span>
+                        <span class="tech-tag">React</span>
+                        <span class="tech-tag">Serverless</span>
+                    </div>
+                </div>
+
+                <div class="project-card glass-card" data-animate>
+                    <div class="project-header">
+                        <div class="project-meta">
+                            <span class="project-label">Productivity Tool</span>
+                            <h3>Hyre - Portfolio Builder</h3>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/gdatcu/hyre.git" target="_blank" class="project-link" title="View Code">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                </svg>
+                            </a>
+                            <a href="https://apps.qualiadept.eu/hyre/" target="_blank" class="project-link" title="Live Demo">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <p>Professional-grade Bento Grid portfolio generator with live visual editor and smart export logic. Achieved perfect 100/100 Lighthouse score using native browser APIs.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">Vanilla JS</span>
+                        <span class="tech-tag">SEO Engine</span>
+                        <span class="tech-tag">LocalStorage</span>
+                        <span class="tech-tag">DOM Manipulation</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="category-title" data-animate>QA Playgrounds & Simulators</h3>
+            <div class="project-list">
+                <div class="project-card glass-card" data-animate>
+                    <div class="project-header">
+                        <div class="project-meta">
+                            <span class="project-label">Video Streaming</span>
+                            <h3>hapiflix</h3>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/gdatcu/hapiflix.git" target="_blank" class="project-link" title="View Code">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                </svg>
+                            </a>
+                            <a href="https://apps.qualiadept.eu/hapiflix" target="_blank" class="project-link" title="Live Demo">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <p>Video streaming simulator for testing complex media states, dynamic rendering, and PayPal billing integrations. Features multi-tiered data modeling (Entities → Seasons → Episodes).</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">PHP OOP</span>
+                        <span class="tech-tag">PayPal SDK</span>
+                        <span class="tech-tag">AJAX</span>
+                        <span class="tech-tag">MySQL</span>
+                    </div>
+                </div>
+
+                <div class="project-card glass-card" data-animate>
+                    <div class="project-header">
+                        <div class="project-meta">
+                            <span class="project-label">Social Platform</span>
+                            <h3>hapifyMe!</h3>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/gdatcu/hapifyMe.git" target="_blank" class="project-link" title="View Code">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                </svg>
+                            </a>
+                            <a href="https://apps.qualiadept.eu/hapifyme" target="_blank" class="project-link" title="Live Demo">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <p>Full-stack testing ground demonstrating the "fullstack tester" concept. Incorporates development, automation testing (Cypress), security testing (OWASP ZAP), and performance validation (K6).</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">Cypress</span>
+                        <span class="tech-tag">K6</span>
+                        <span class="tech-tag">OWASP ZAP</span>
+                        <span class="tech-tag">API Design</span>
+                    </div>
+                </div>
+
+                <div class="project-card glass-card" data-animate>
+                    <div class="project-header">
+                        <div class="project-meta">
+                            <span class="project-label">E-commerce Simulator</span>
+                            <h3>Testaurant</h3>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/gdatcu/testaurant-qa-Playground.git" target="_blank" class="project-link" title="View Code">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                </svg>
+                            </a>
+                            <a href="https://apps.qualiadept.eu/testaurant/" target="_blank" class="project-link" title="Live Demo">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <p>Comprehensive "QA Gym" featuring Shadow DOM challenges, iFrame context switching, and OpenAPI 3.0 specs. Includes drag & drop, slow-loading elements, and idempotency-key support.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">Chaos Engineering</span>
+                        <span class="tech-tag">OpenAPI 3.0</span>
+                        <span class="tech-tag">Shadow DOM</span>
+                        <span class="tech-tag">PHP/MySQL</span>
+                    </div>
+                </div>
+
+                <div class="project-card glass-card" data-animate>
+                    <div class="project-header">
+                        <div class="project-meta">
+                            <span class="project-label">Music Streaming</span>
+                            <h3>hapibeats</h3>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/gdatcu/hapibeats.git" target="_blank" class="project-link" title="View Code">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                </svg>
+                            </a>
+                            <a href="https://apps.qualiadept.eu/hapibeats" target="_blank" class="project-link" title="Live Demo">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <p>Spotify-inspired music streaming app for testing media playback, asynchronous calls, and database integrity. Features HTML5 Audio API control, playlist management, and "Now Playing" persistence.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">PHP OOP</span>
+                        <span class="tech-tag">HTML5 Audio</span>
+                        <span class="tech-tag">AJAX</span>
+                        <span class="tech-tag">MySQL</span>
+                    </div>
+                </div>
+
+                <div class="project-card glass-card" data-animate>
+                    <div class="project-header">
+                        <div class="project-meta">
+                            <span class="project-label">Recruitment Platform</span>
+                            <h3>hapible</h3>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/gdatcu/hapible.git" target="_blank" class="project-link" title="View Code">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                </svg>
+                            </a>
+                            <a href="https://apps.qualiadept.eu/hapible" target="_blank" class="project-link" title="Live Demo">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <p>Recruitment management system with complex RBAC (Admin, Employer, Candidate). Built on custom PHP MVC framework with OpenAPI 3.0 specs and Swagger UI for API contract testing.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">MVC Pattern</span>
+                        <span class="tech-tag">RBAC</span>
+                        <span class="tech-tag">OpenAPI 3.0</span>
+                        <span class="tech-tag">Swagger</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-glass" data-animate>
+                <h2>Ready to Transform Your QA<span class="gradient-text">?</span></h2>
+                <p>Whether you need enterprise automation solutions, team training, or personalized career mentorship, let's connect and discuss how I can help you succeed.</p>
+                <div class="social-links">
+                    <a href="mailto:me@georgedatcu.com">Email</a>
+                    <a href="https://www.linkedin.com/in/georgedatcu/" target="_blank">LinkedIn</a>
+                    <a href="https://github.com/gdatcu" target="_blank">GitHub</a>
+                </div>
+                <p class="copy">© 2026 George Datcu. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
