@@ -300,7 +300,7 @@ Contributions, issues, and feature requests are welcome! Feel free to check the 
 
 **George Datcu**
 - GitHub: [@gdatcu](https://github.com/gdatcu)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
+- LinkedIn: [LinkedIn](https://www.linkedin.com/in/georgedatcu/)
 - Email: george.datcu@example.com
 
 ## 🙏 Acknowledgments
