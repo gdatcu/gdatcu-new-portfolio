@@ -60,7 +60,7 @@ george-datcu-portfolio/
 ├── index.html          # Main HTML structure
 ├── styles.css          # All styling and animations
 ├── script.js           # Interactive functionality
-├── GeorgeSkillab0037.jpg  # Profile photo
+├── profile.jpg         # Profile photo
 └── README.md           # Project documentation
 ```
 
