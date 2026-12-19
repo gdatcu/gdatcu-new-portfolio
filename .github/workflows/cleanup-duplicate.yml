@@ -1,0 +1,62 @@
+name: One-off cleanup (duplicate public_html)
+
+# Runs once when this file is pushed, then the file is deleted.
+# Removes ./public_html/ from the FTP account root: a copy of the old site that an early
+# deploy (commit 541f69c) uploaded to the wrong folder. It only deletes the folder if its
+# version.txt proves it is that copy, and it never touches anything else.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cleanup-duplicate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Delete ./public_html/ only if it is the stray copy from 541f69c
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          EXPECTED: 541f69c4ff61ca1920886f537cf9a3ef72733fcc
+        run: |
+          set -e
+          # Password comes from LFTP_PASSWORD (never on the command line or in the log)
+          ftp() { lftp --env-password -u "$FTP_USERNAME" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set net:max-retries 2; set net:timeout 20; $1; bye" "ftp://$FTP_SERVER"; }
+
+          echo "Root of the FTP account (should be the live site):"
+          ftp "cls -1" | tee /tmp/root.txt
+          grep -qx "index.html" /tmp/root.txt || { echo "::error::index.html not found in the FTP root - refusing to touch anything"; exit 1; }
+          grep -qx "ro/" /tmp/root.txt || grep -qx "ro" /tmp/root.txt || { echo "::error::ro/ not found in the FTP root - this is not the live site root"; exit 1; }
+
+          if ! grep -Eqx "public_html/?" /tmp/root.txt; then
+            echo "No public_html folder in the FTP root - nothing to do."
+            exit 0
+          fi
+
+          stamp=$(ftp "cat public_html/version.txt" 2>/dev/null | tr -d '[:space:]' || true)
+          echo "public_html/version.txt = '$stamp'"
+          if [ "$stamp" != "$EXPECTED" ]; then
+            echo "::error::public_html does not look like the stray copy (version.txt is '$stamp'). Not deleting."
+            exit 1
+          fi
+
+          echo "Contents to be removed:"
+          ftp "cls -1 public_html"
+          ftp "rm -r public_html"
+
+          ftp "cls -1" > /tmp/after.txt
+          if grep -Eqx "public_html/?" /tmp/after.txt; then
+            echo "::error::public_html is still there"; exit 1
+          fi
+          grep -qx "index.html" /tmp/after.txt || { echo "::error::index.html missing after cleanup"; exit 1; }
+          echo "Removed ./public_html/. The live site files in the root are untouched."
