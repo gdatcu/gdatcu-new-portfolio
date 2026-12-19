@@ -45,7 +45,7 @@ test.describe('home page', () => {
 
   test('every menu link points to a section on the page', async ({ page }) => {
     await page.goto('/');
-    const hrefs = await page.locator('#siteNav a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    const hrefs = await page.locator('#siteNav a[href^="#"]').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
     expect(hrefs.length).toBeGreaterThanOrEqual(5);
     for (const href of hrefs) {
       expect(href).toMatch(/^#[a-z]+$/);
@@ -148,6 +148,108 @@ test.describe('home page', () => {
   });
 });
 
+async function axeScan(page, testInfo, prefix) {
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  fs.mkdirSync('reports', { recursive: true });
+  fs.writeFileSync(
+    `reports/axe-${prefix}${testInfo.project.name}${LIVE ? '-live' : ''}.json`,
+    JSON.stringify({
+      violations: results.violations.length,
+      rulesPassed: results.passes.length,
+      incomplete: results.incomplete.length,
+      details: results.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map((n) => n.target.join(' ')) })),
+    }, null, 2),
+  );
+  return results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length} element(s))`);
+}
+
+const FAKE_QUALITY = {
+  commit: 'a'.repeat(40),
+  generatedAt: '2026-12-19T20:00:00Z',
+  runUrl: 'https://github.com/gdatcu/gdatcu-new-portfolio/actions/runs/1',
+  playwright: { passed: 20, failed: 0 },
+  axe: { violations: 0 },
+  lighthouse: { mobile: { performance: 97, accessibility: 100, bestPractices: 100, seo: 100 } },
+};
+
+test.describe('Romanian page', () => {
+  test('is in Romanian, with canonical and hreflang links both ways', async ({ page }) => {
+    await page.goto('/ro/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
+    await expect(page).toHaveTitle(/^George Datcu — Inginer QA Automation/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://georgedatcu.com/ro/');
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ro_RO');
+    for (const p of ['/', '/ro/']) {
+      await page.goto(p);
+      await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', 'https://georgedatcu.com/');
+      await expect(page.locator('link[rel="alternate"][hreflang="ro"]')).toHaveAttribute('href', 'https://georgedatcu.com/ro/');
+      await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', 'https://georgedatcu.com/');
+    }
+  });
+
+  test('has the same sections and track record as the English page', async ({ page }) => {
+    await page.goto('/ro/');
+    for (const id of ['services', 'work', 'tested', 'academy', 'about', 'contact']) {
+      await expect(page.locator(`#${id}`)).toHaveCount(1);
+    }
+    await expect(page.locator('.tests li')).toHaveCount(6);
+    await expect(page.locator('h1')).toContainText('suită de teste');
+    await expect(page.getByRole('link', { name: 'Hai să vorbim' })).toHaveAttribute('href', /^mailto:me@georgedatcu\.com/);
+    const text = await page.locator('main').innerText();
+    for (const english of ['Start a conversation', 'Selected work', 'Tested on every deploy', 'Latest pipeline results', 'See the work']) {
+      expect(text, `English text left on the Romanian page: "${english}"`).not.toContain(english);
+    }
+  });
+
+  test('the language switch goes to Romanian and back', async ({ page, isMobile }) => {
+    await page.goto('/');
+    if (isMobile) await page.locator('#menuBtn').click();
+    await page.getByRole('link', { name: 'Română' }).click();
+    await expect(page).toHaveURL(/\/ro\/$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
+    if (isMobile) {
+      await expect(page.locator('#menuBtn')).toHaveText('Meniu');
+      await page.locator('#menuBtn').click();
+      await expect(page.locator('#menuBtn')).toHaveText('Închide');
+    }
+    await page.getByRole('link', { name: 'English' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    expect(new URL(page.url()).pathname).toBe('/');
+  });
+
+  test('loads its styles, fonts and portrait, with no broken or third-party requests', async ({ page }) => {
+    const problems = [];
+    page.on('pageerror', (e) => problems.push(`script error: ${e.message}`));
+    page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
+    page.on('request', (r) => { if (!OWN_HOSTS.includes(new URL(r.url()).hostname)) problems.push(`third-party: ${r.url()}`); });
+    await page.goto('/ro/', { waitUntil: 'networkidle' });
+    expect(problems).toEqual([]);
+    const styled = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+    expect(styled).toContain('Archivo');
+    const img = page.locator('.hero-photo img');
+    await expect.poll(() => img.evaluate((i) => (i.complete ? i.naturalWidth : 0))).toBeGreaterThan(0);
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  });
+
+  test('shows the pipeline results in Romanian', async ({ page }) => {
+    if (!LIVE) await page.route('**/quality.json', (route) => route.fulfill({ json: FAKE_QUALITY }));
+    await page.goto('/ro/');
+    await expect(page.locator('#scores')).toBeVisible();
+    await expect(page.locator('#results-meta')).toContainText('Măsurat pe commit-ul');
+    await expect(page.locator('#results-meta a').last()).toHaveText('Vezi rularea din pipeline');
+  });
+
+  test('has no WCAG 2.1 AA accessibility violations', async ({ page }, testInfo) => {
+    await page.goto('/ro/', { waitUntil: 'networkidle' });
+    expect(await axeScan(page, testInfo, 'ro-')).toEqual([]);
+  });
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -182,6 +284,8 @@ test.describe('site files', () => {
     const sitemap = await fetchText(page, '/sitemap.xml');
     expect(sitemap.status).toBe(200);
     expect(sitemap.text).toContain('<loc>https://georgedatcu.com/</loc>');
+    expect(sitemap.text).toContain('<loc>https://georgedatcu.com/ro/</loc>');
+    expect(sitemap.text).toContain('hreflang="ro"');
   });
 
   test('the live site serves this commit', async ({ page }) => {
