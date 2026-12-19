@@ -1,450 +1,327 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>George Datcu | QA Engineer • Trainer • Mentor</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-	<link rel="icon" type="image/x-icon" href="favicon.ico">
-	<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-	<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
-	<link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>George Datcu — QA Automation Engineer, Trainer &amp; Mentor</title>
+  <meta name="description" content="George Datcu builds test automation frameworks (Playwright, Cypress, Selenium, RestAssured, K6), trains QA teams and mentors engineers into automation roles. 7 years in QA automation, 250+ engineers trained.">
+  <link rel="canonical" href="https://georgedatcu.com/">
+  <meta name="theme-color" content="#ffffff">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://georgedatcu.com/">
+  <meta property="og:title" content="George Datcu — QA Automation Engineer, Trainer & Mentor">
+  <meta property="og:description" content="Test automation frameworks, QA team training and career mentorship. Founder of the QualiAdept QA academy.">
+  <meta property="og:image" content="https://georgedatcu.com/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="George Datcu — QA Automation Engineer, Trainer & Mentor">
+  <meta name="twitter:description" content="Test automation frameworks, QA team training and career mentorship.">
+  <meta name="twitter:image" content="https://georgedatcu.com/og-image.jpg">
+
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <link rel="preload" href="fonts/archivo-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/archivo-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" as="image" href="portrait.jpg" imagesrcset="portrait-480.jpg 480w, portrait.jpg 960w" imagesizes="(max-width: 720px) min(90vw, 360px), (max-width: 1040px) 45vw, 30vw">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "George Datcu",
+    "url": "https://georgedatcu.com/",
+    "image": "https://georgedatcu.com/portrait.jpg",
+    "email": "mailto:me@georgedatcu.com",
+    "jobTitle": "QA Automation Engineer, Technical Trainer and Career Mentor",
+    "knowsAbout": ["Test automation", "Playwright", "Cypress", "Selenium", "RestAssured", "API testing", "Performance testing", "K6", "JMeter", "CI/CD", "ISTQB"],
+    "hasCredential": [
+      {"@type": "EducationalOccupationalCredential", "name": "ISTQB Certified Tester Foundation Level"},
+      {"@type": "EducationalOccupationalCredential", "name": "SAFe 6.0 Agilist"}
+    ],
+    "founder": {"@type": "EducationalOrganization", "name": "QualiAdept", "url": "https://qualiadept.eu/"},
+    "sameAs": ["https://www.linkedin.com/in/georgedatcu/", "https://github.com/gdatcu", "https://qualiadept.eu/"]
+  }
+  </script>
 </head>
-<body class="tech-theme">
-    <div class="bg-glow"></div>
-    <canvas id="cursorCanvas"></canvas>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
 
-    <nav class="glass-nav" id="navbar">
-        <div class="nav-content">
-            <div class="logo">GEORGE DATCU<span>.</span></div>
-            <div class="nav-links" id="navLinks">
-                <a href="#about" class="nav-link">About</a>
-                <a href="#services" class="nav-link">Services</a>
-                <a href="#course" class="nav-link">Course</a>
-                <a href="#work" class="nav-link">Projects</a>
-                <a href="#contact" class="nav-btn">Contact</a>
-            </div>
-            <button class="menu-toggle" id="mobileMenu" aria-label="Toggle menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-    </nav>
+  <header class="site-header" id="top">
+    <div class="wrap header-row">
+      <a class="wordmark" href="#top">George Datcu</a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="siteNav">Menu</button>
+      <nav class="site-nav" id="siteNav" aria-label="Main">
+        <a href="#services">Services</a>
+        <a href="#work">Work</a>
+        <a href="#tested">Tested</a>
+        <a href="#academy">Academy</a>
+        <a href="#about">About</a>
+        <a class="nav-cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
 
-    <header class="hero">
-        <div class="container">
-            <div class="hero-grid">
-                <div class="hero-text">
-                    <div class="badge" data-animate>Available for Projects</div>
-                    <h1 data-animate>Engineering <span class="gradient-text">Quality</span> at Scale</h1>
-                    <p class="lead" data-animate>Fullstack QA Automation Engineer, Technical Trainer, and Career Mentor. I help organizations build robust automation frameworks while empowering QA professionals to advance their careers through personalized mentorship and technical training.</p>
-                    <div class="cta-group" data-animate>
-                        <a href="#work" class="btn-primary">View Projects</a>
-                        <a href="#contact" class="btn-outline">Get in Touch</a>
-                    </div>
-                </div>
-                <div class="hero-visual" data-animate>
-                    <div class="image-wrapper">
-                        <img src="profile.jpg" alt="George Datcu" class="profile-img">
-                        <div class="image-glow"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </header>
+  <main id="main">
 
-    <section id="about" class="about">
-        <div class="container">
-            <div class="about-content">
-                <h2 class="section-title" data-animate>About Me<span>.</span></h2>
-                <p data-animate>I'm a fullstack QA automation engineer with a passion for building quality into every line of code. Over the years, I've realized that my greatest impact comes not just from writing tests, but from sharing knowledge and helping others grow.</p>
-                <p data-animate>Today, I combine my technical expertise with a commitment to mentorship and education. Whether you're looking to implement enterprise automation frameworks, upskill your team, or accelerate your career in QA, I'm here to help you succeed.</p>
-                <div class="skills-grid">
-                    <div class="skill-category" data-animate>
-                        <h4>Testing Expertise</h4>
-                        <ul>
-                            <li>E2E & UI Automation</li>
-                            <li>API Testing</li>
-                            <li>Performance Testing</li>
-                            <li>Mobile Testing</li>
-                        </ul>
-                    </div>
-                    <div class="skill-category" data-animate>
-                        <h4>Tech Stack</h4>
-                        <ul>
-                            <li>Cypress, Playwright, Selenium</li>
-                            <li>RestAssured, Postman</li>
-                            <li>K6, JMeter</li>
-							<li>Java</li>
-                            <li>Python, JavaScript, TypeScript</li>
-                        </ul>
-                    </div>
-                    <div class="skill-category" data-animate>
-                        <h4>DevOps & CI/CD</h4>
-                        <ul>
-                            <li>Jenkins, GitHub Actions, GitLab CI</li>
-                            <li>Docker, Kubernetes</li>
-                            <li>GCP, AWS, Azure</li>
-                            <li>Test Reporting & Analytics</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+    <!-- HERO -->
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <p class="kicker mono"><span>QA Automation Engineer</span><span>Technical Trainer</span><span>Career Mentor</span></p>
+        <h1 id="hero-title">A flaky test suite is worse than none. I build the kind teams trust.</h1>
+        <p class="dek">I design UI, API and performance test frameworks, train QA teams on real projects, and mentor testers into automation roles.</p>
+        <div class="actions">
+          <a class="btn" href="mailto:me@georgedatcu.com?subject=Let%27s%20talk%20about%20QA">Start a conversation</a>
+          <a class="link" href="#work">See the work</a>
         </div>
+      </div>
+      <figure class="hero-photo">
+        <img src="portrait.jpg" srcset="portrait-480.jpg 480w, portrait.jpg 960w" sizes="(max-width: 720px) min(90vw, 360px), (max-width: 1040px) 45vw, 30vw" width="960" height="1200" alt="Portrait of George Datcu" fetchpriority="high">
+        <figcaption class="mono">ISTQB CTFL · SAFe 6.0 Agilist</figcaption>
+      </figure>
     </section>
 
-    <section id="services" class="services">
-        <div class="container">
-            <h2 class="section-title" data-animate>My Services<span>.</span></h2>
-            <p class="section-subtitle" data-animate>Three complementary services to support your QA journey</p>
-            <div class="services-grid">
-                <div class="glass-card" data-animate>
-                    <div class="card-header">
-                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                            <path d="M2 17l10 5 10-5"/>
-                            <path d="M2 12l10 5 10-5"/>
-                        </svg>
-                        <h3>QA Automation Engineering</h3>
-                    </div>
-                    <p>Enterprise-grade test automation frameworks and quality assurance solutions that scale with your business.</p>
-                    <ul class="service-list">
-                        <li>UI & E2E Automation (Cypress, Playwright, Selenium)</li>
-                        <li>API & Backend Testing (RestAssured, Postman)</li>
-                        <li>Performance & Load Testing (K6, JMeter)</li>
-                        <li>CI/CD Integration (Jenkins, GitHub Actions)</li>
-                        <li>Test Strategy & Architecture</li>
-                        <li>Framework Design & Implementation</li>
-                    </ul>
-                </div>
-
-                <div class="glass-card" data-animate>
-                    <div class="card-header">
-                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                        </svg>
-                        <h3>Technical Training</h3>
-                    </div>
-                    <p>Comprehensive QA bootcamps and workshops designed to upskill teams and individuals in modern testing practices.</p>
-                    <ul class="service-list">
-                        <li>Automation Framework Workshops</li>
-                        <li>Test Strategy & Planning Sessions</li>
-                        <li>Company-Wide QA Training Programs</li>
-                        <li>Hands-on Labs & Real-World Projects</li>
-                        <li>Best Practices & Code Reviews</li>
-                        <li>Custom Curriculum Development</li>
-                    </ul>
-                </div>
-
-                <div class="glass-card" data-animate>
-                    <div class="card-header">
-                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                            <circle cx="9" cy="7" r="4"/>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                        </svg>
-                        <h3>Career Mentorship</h3>
-                    </div>
-                    <p>Personalized guidance to accelerate your QA career and land your dream role through strategic coaching and interview preparation.</p>
-                    <ul class="service-list">
-                        <li>Career Roadmap Planning</li>
-                        <li>Technical Interview Preparation</li>
-                        <li>CV & LinkedIn Profile Optimization</li>
-                        <li>1:1 Coaching Sessions</li>
-                        <li>Salary Negotiation Strategies</li>
-                        <li>Portfolio & Project Guidance</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+    <!-- TRACK RECORD AS A TEST RUN -->
+    <section class="proof wrap" aria-label="Track record, written as a passing test run">
+      <figure class="run">
+        <figcaption class="run-bar mono"><span>george-datcu.spec.ts</span><span class="muted">$ npx playwright test</span></figcaption>
+        <ol class="tests mono">
+          <li><span class="ok" aria-hidden="true">✓</span><span>has <strong>7 years</strong> in QA automation, across UI, API, mobile and performance</span></li>
+          <li><span class="ok" aria-hidden="true">✓</span><span>has trained <strong>250+ engineers</strong> with Luxoft Training and Romanian IT academies</span></li>
+          <li><span class="ok" aria-hidden="true">✓</span><span>has run <strong>~200 technical interviews</strong> for QA automation and developer roles</span></li>
+          <li><span class="ok" aria-hidden="true">✓</span><span>founded <strong>QualiAdept</strong>, a 9-course QA academy</span></li>
+          <li><span class="ok" aria-hidden="true">✓</span><span>holds <strong>ISTQB CTFL</strong> and <strong>SAFe 6.0 Agilist</strong></span></li>
+          <li><span class="ok" aria-hidden="true">✓</span><span>ships this site only after <strong>Playwright, axe and Lighthouse</strong> pass</span></li>
+        </ol>
+        <p class="summary mono"><span class="ok">6 passed</span><span class="muted">6 tests, 1 worker</span></p>
+      </figure>
     </section>
 
-    <section id="course" class="course">
-        <div class="container">
-            <h2 class="section-title" data-animate>Featured Course<span>.</span></h2>
-            <p class="section-subtitle" data-animate>Professional training developed in collaboration with industry experts</p>
+    <!-- SERVICES -->
+    <section class="section wrap" id="services" aria-labelledby="services-title">
+      <div class="section-head">
+        <p class="label mono">Services</p>
+        <h2 id="services-title">I build the suite, teach the team, and coach the people who will own it next.</h2>
+      </div>
 
-            <div class="course-card glass-card" data-animate>
-                <div class="course-badge">In Collaboration with Skillab</div>
-                <div class="course-content">
-                    <div class="course-info">
-                        <h3>QA Automation Tester - Comprehensive Course</h3>
-                        <p>A complete, hands-on automation testing course designed to take you from fundamentals to advanced techniques. Developed in collaboration with Skillab, this course covers modern testing frameworks, best practices, and real-world scenarios to prepare you for a successful career in QA automation.</p>
-                        <ul class="course-highlights">
-                            <li>End-to-end automation testing strategies</li>
-                            <li>Modern frameworks and tools (Cypress, Selenium, API testing)</li>
-                            <li>CI/CD integration and DevOps practices</li>
-                            <li>Real-world projects and hands-on labs</li>
-                            <li>Industry best practices and design patterns</li>
-                        </ul>
-                        <a href="https://skillab.ro/lecture/1259-testare-automata" target="_blank" class="btn-primary course-btn">
-                            View Course
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; margin-left: 8px; vertical-align: middle;">
-                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                                <polyline points="15 3 21 3 21 9"/>
-                                <line x1="10" y1="14" x2="21" y2="3"/>
-                            </svg>
-                        </a>
-                    </div>
-                    <div class="course-visual">
-                        <div class="course-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                                <circle cx="12" cy="12" r="2" fill="currentColor"/>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <div class="rows">
+        <article class="row">
+          <h3>QA Automation Engineering</h3>
+          <p>I set up new test frameworks or rebuild flaky ones, connect them to your pipeline, and leave a structure your developers can extend without me.</p>
+          <ul class="ticks">
+            <li>UI and end-to-end: Playwright, Cypress, Selenium</li>
+            <li>API and backend: RestAssured, Postman</li>
+            <li>Performance: K6, JMeter</li>
+            <li>CI/CD: Jenkins, GitHub Actions, GitLab CI</li>
+            <li>Test strategy and framework architecture</li>
+          </ul>
+        </article>
+        <article class="row">
+          <h3>Technical Training</h3>
+          <p>Bootcamps and company programmes where people write real tests against real apps, including the practice apps listed below, which I built for this purpose.</p>
+          <ul class="ticks">
+            <li>Automation framework workshops</li>
+            <li>Test design and planning sessions</li>
+            <li>Company-wide QA programmes</li>
+            <li>Code reviews and best practices</li>
+            <li>Custom curriculum</li>
+          </ul>
+        </article>
+        <article class="row">
+          <h3>Career Mentorship</h3>
+          <p>One-to-one coaching from someone who sits on the interview panel. I know what gets a candidate hired, and what gets a strong one rejected.</p>
+          <ul class="ticks">
+            <li>Career roadmap from manual to automation</li>
+            <li>Technical interview practice</li>
+            <li>CV and LinkedIn review</li>
+            <li>Portfolio and project guidance</li>
+            <li>Salary negotiation</li>
+          </ul>
+        </article>
+      </div>
     </section>
 
-    <section id="work" class="work">
-        <div class="container">
-            <h2 class="section-title" data-animate>Featured Projects<span>.</span></h2>
-            <p class="section-subtitle" data-animate>AI-driven tools and complex QA sandboxes built for modern engineering teams</p>
-          
-            <h3 class="category-title" data-animate>AI & Modern Tooling</h3>
-            <div class="project-list">
-                <div class="project-card glass-card" data-animate>
-                    <div class="project-header">
-                        <div class="project-meta">
-                            <span class="project-label">AI Migration Tool</span>
-                            <h3>Gherkin to Playwright Assistant</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/gdatcu/gherkin-to-playwright.git" target="_blank" class="project-link" title="View Code">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                                </svg>
-                            </a>
-                            <a href="https://gherkin-to-playwright.pages.dev/" target="_blank" class="project-link" title="Live Demo">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                                    <polyline points="15 3 21 3 21 9"/>
-                                    <line x1="10" y1="14" x2="21" y2="3"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                    <p>AI-powered migration tool that intelligently parses Gherkin syntax and maps it to Playwright APIs. Reduces manual effort in modernizing legacy test repositories through generative AI integration.</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">Generative AI</span>
-                        <span class="tech-tag">TypeScript</span>
-                        <span class="tech-tag">Cloudflare D1</span>
-                        <span class="tech-tag">React</span>
-                        <span class="tech-tag">Serverless</span>
-                    </div>
-                </div>
+    <!-- WORK -->
+    <section class="section wrap" id="work" aria-labelledby="work-title">
+      <div class="section-head">
+        <p class="label mono">Selected work</p>
+        <h2 id="work-title">I build software so testers have something real to break.</h2>
+      </div>
 
-                <div class="project-card glass-card" data-animate>
-                    <div class="project-header">
-                        <div class="project-meta">
-                            <span class="project-label">Productivity Tool</span>
-                            <h3>Hyre - Portfolio Builder</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/gdatcu/hyre.git" target="_blank" class="project-link" title="View Code">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                                </svg>
-                            </a>
-                            <a href="https://apps.qualiadept.eu/hyre/" target="_blank" class="project-link" title="Live Demo">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                                    <polyline points="15 3 21 3 21 9"/>
-                                    <line x1="10" y1="14" x2="21" y2="3"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                    <p>Professional-grade Bento Grid portfolio generator with live visual editor and smart export logic. Achieved perfect 100/100 Lighthouse score using native browser APIs.</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">Vanilla JS</span>
-                        <span class="tech-tag">SEO Engine</span>
-                        <span class="tech-tag">LocalStorage</span>
-                        <span class="tech-tag">DOM Manipulation</span>
-                    </div>
-                </div>
-            </div>
+      <div class="featured">
+        <article class="feature">
+          <p class="meta mono">AI migration tool</p>
+          <h3>Gherkin to Playwright Assistant</h3>
+          <p>Reads Gherkin feature files and maps each step to Playwright APIs with generative AI, so legacy BDD suites move to Playwright with far less rewriting by hand.</p>
+          <p class="stack mono">TypeScript · React · Cloudflare D1 · Serverless · Generative AI</p>
+          <p class="links">
+            <a href="https://gherkin-to-playwright.pages.dev/">Live app<span class="sr"> for Gherkin to Playwright Assistant</span></a>
+            <a href="https://github.com/gdatcu/gherkin-to-playwright">Source<span class="sr"> code for Gherkin to Playwright Assistant</span></a>
+          </p>
+        </article>
+        <article class="feature">
+          <p class="meta mono">Productivity tool</p>
+          <h3>Hyre — portfolio builder</h3>
+          <p>A bento-grid portfolio generator with a live visual editor and clean export. It scores 100/100 on Lighthouse using only native browser APIs.</p>
+          <p class="stack mono">Vanilla JS · DOM APIs · LocalStorage · SEO</p>
+          <p class="links">
+            <a href="https://apps.qualiadept.eu/hyre/">Live app<span class="sr"> for Hyre</span></a>
+            <a href="https://github.com/gdatcu/hyre">Source<span class="sr"> code for Hyre</span></a>
+          </p>
+        </article>
+      </div>
 
-            <h3 class="category-title" data-animate>QA Playgrounds & Simulators</h3>
-            <div class="project-list">
-                <div class="project-card glass-card" data-animate>
-                    <div class="project-header">
-                        <div class="project-meta">
-                            <span class="project-label">Video Streaming</span>
-                            <h3>hapiflix</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/gdatcu/hapiflix.git" target="_blank" class="project-link" title="View Code">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                                </svg>
-                            </a>
-                            <a href="https://apps.qualiadept.eu/hapiflix" target="_blank" class="project-link" title="Live Demo">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                                    <polyline points="15 3 21 3 21 9"/>
-                                    <line x1="10" y1="14" x2="21" y2="3"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                    <p>Video streaming simulator for testing complex media states, dynamic rendering, and PayPal billing integrations. Features multi-tiered data modeling (Entities → Seasons → Episodes).</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">PHP OOP</span>
-                        <span class="tech-tag">PayPal SDK</span>
-                        <span class="tech-tag">AJAX</span>
-                        <span class="tech-tag">MySQL</span>
-                    </div>
-                </div>
-
-                <div class="project-card glass-card" data-animate>
-                    <div class="project-header">
-                        <div class="project-meta">
-                            <span class="project-label">Social Platform</span>
-                            <h3>hapifyMe!</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/gdatcu/hapifyMe.git" target="_blank" class="project-link" title="View Code">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                                </svg>
-                            </a>
-                            <a href="https://apps.qualiadept.eu/hapifyme" target="_blank" class="project-link" title="Live Demo">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                                    <polyline points="15 3 21 3 21 9"/>
-                                    <line x1="10" y1="14" x2="21" y2="3"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                    <p>Full-stack testing ground demonstrating the "fullstack tester" concept. Incorporates development, automation testing (Cypress), security testing (OWASP ZAP), and performance validation (K6).</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">Cypress</span>
-                        <span class="tech-tag">K6</span>
-                        <span class="tech-tag">OWASP ZAP</span>
-                        <span class="tech-tag">API Design</span>
-                    </div>
-                </div>
-
-                <div class="project-card glass-card" data-animate>
-                    <div class="project-header">
-                        <div class="project-meta">
-                            <span class="project-label">E-commerce Simulator</span>
-                            <h3>Testaurant</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/gdatcu/testaurant-qa-Playground.git" target="_blank" class="project-link" title="View Code">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                                </svg>
-                            </a>
-                            <a href="https://apps.qualiadept.eu/testaurant/" target="_blank" class="project-link" title="Live Demo">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                                    <polyline points="15 3 21 3 21 9"/>
-                                    <line x1="10" y1="14" x2="21" y2="3"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                    <p>Comprehensive "QA Gym" featuring Shadow DOM challenges, iFrame context switching, and OpenAPI 3.0 specs. Includes drag & drop, slow-loading elements, and idempotency-key support.</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">Chaos Engineering</span>
-                        <span class="tech-tag">OpenAPI 3.0</span>
-                        <span class="tech-tag">Shadow DOM</span>
-                        <span class="tech-tag">PHP/MySQL</span>
-                    </div>
-                </div>
-
-                <div class="project-card glass-card" data-animate>
-                    <div class="project-header">
-                        <div class="project-meta">
-                            <span class="project-label">Music Streaming</span>
-                            <h3>hapibeats</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/gdatcu/hapibeats.git" target="_blank" class="project-link" title="View Code">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                                </svg>
-                            </a>
-                            <a href="https://apps.qualiadept.eu/hapibeats" target="_blank" class="project-link" title="Live Demo">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                                    <polyline points="15 3 21 3 21 9"/>
-                                    <line x1="10" y1="14" x2="21" y2="3"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                    <p>Spotify-inspired music streaming app for testing media playback, asynchronous calls, and database integrity. Features HTML5 Audio API control, playlist management, and "Now Playing" persistence.</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">PHP OOP</span>
-                        <span class="tech-tag">HTML5 Audio</span>
-                        <span class="tech-tag">AJAX</span>
-                        <span class="tech-tag">MySQL</span>
-                    </div>
-                </div>
-
-                <div class="project-card glass-card" data-animate>
-                    <div class="project-header">
-                        <div class="project-meta">
-                            <span class="project-label">Recruitment Platform</span>
-                            <h3>hapible</h3>
-                        </div>
-                        <div class="project-links">
-                            <a href="https://github.com/gdatcu/hapible.git" target="_blank" class="project-link" title="View Code">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                                </svg>
-                            </a>
-                            <a href="https://apps.qualiadept.eu/hapible" target="_blank" class="project-link" title="Live Demo">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                                    <polyline points="15 3 21 3 21 9"/>
-                                    <line x1="10" y1="14" x2="21" y2="3"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                    <p>Recruitment management system with complex RBAC (Admin, Employer, Candidate). Built on custom PHP MVC framework with OpenAPI 3.0 specs and Swagger UI for API contract testing.</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">MVC Pattern</span>
-                        <span class="tech-tag">RBAC</span>
-                        <span class="tech-tag">OpenAPI 3.0</span>
-                        <span class="tech-tag">Swagger</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <h3 class="table-title">QA practice apps <span class="muted">— used in my courses and homework</span></h3>
+      <div class="table-scroll" role="region" aria-label="QA practice apps" tabindex="0">
+        <table class="apps">
+          <thead>
+            <tr><th scope="col">App</th><th scope="col">What it lets you test</th><th scope="col">Stack</th><th scope="col"><span class="sr">Links</span></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">hapifyMe!<span class="kind">Social platform</span></th>
+              <td>The full-stack tester sandbox: UI automation with Cypress, security scans with OWASP ZAP and load tests with K6, all on one app.</td>
+              <td class="mono">Cypress · K6 · OWASP ZAP · REST API</td>
+              <td class="row-links"><a href="https://apps.qualiadept.eu/hapifyme">Live<span class="sr"> hapifyMe</span></a> <a href="https://github.com/gdatcu/hapifyMe">Source<span class="sr"> hapifyMe</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row">Testaurant<span class="kind">E-commerce QA gym</span></th>
+              <td>Shadow DOM, iframe switching, drag and drop, slow-loading elements, and an OpenAPI 3.0 spec with idempotency keys.</td>
+              <td class="mono">PHP · MySQL · OpenAPI 3.0</td>
+              <td class="row-links"><a href="https://apps.qualiadept.eu/testaurant/">Live<span class="sr"> Testaurant</span></a> <a href="https://github.com/gdatcu/testaurant-qa-Playground">Source<span class="sr"> Testaurant</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row">hapiflix<span class="kind">Video streaming</span></th>
+              <td>Media states, dynamic rendering, PayPal billing, and a nested shows → seasons → episodes data model.</td>
+              <td class="mono">PHP OOP · PayPal SDK · AJAX · MySQL</td>
+              <td class="row-links"><a href="https://apps.qualiadept.eu/hapiflix">Live<span class="sr"> hapiflix</span></a> <a href="https://github.com/gdatcu/hapiflix">Source<span class="sr"> hapiflix</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row">hapibeats<span class="kind">Music streaming</span></th>
+              <td>HTML5 audio control, playlists, asynchronous calls, "Now playing" persistence and database integrity.</td>
+              <td class="mono">PHP OOP · HTML5 Audio · AJAX · MySQL</td>
+              <td class="row-links"><a href="https://apps.qualiadept.eu/hapibeats">Live<span class="sr"> hapibeats</span></a> <a href="https://github.com/gdatcu/hapibeats">Source<span class="sr"> hapibeats</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row">hapible<span class="kind">Recruitment platform</span></th>
+              <td>Role-based access for admins, employers and candidates, with an OpenAPI 3.0 spec and Swagger UI for contract testing.</td>
+              <td class="mono">PHP MVC · OpenAPI 3.0 · Swagger UI</td>
+              <td class="row-links"><a href="https://apps.qualiadept.eu/hapible">Live<span class="sr"> hapible</span></a> <a href="https://github.com/gdatcu/hapible">Source<span class="sr"> hapible</span></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <footer id="contact">
-        <div class="container">
-            <div class="footer-glass" data-animate>
-                <h2>Ready to Transform Your QA<span class="gradient-text">?</span></h2>
-                <p>Whether you need enterprise automation solutions, team training, or personalized career mentorship, let's connect and discuss how I can help you succeed.</p>
-                <div class="social-links">
-                    <a href="mailto:me@georgedatcu.com">Email</a>
-                    <a href="https://www.linkedin.com/in/georgedatcu/" target="_blank">LinkedIn</a>
-                    <a href="https://github.com/gdatcu" target="_blank">GitHub</a>
-                </div>
-                <p class="copy">© 2026 George Datcu. All rights reserved.</p>
-            </div>
+    <!-- TESTED ON EVERY DEPLOY -->
+    <section class="section wrap" id="tested" aria-labelledby="tested-title">
+      <div class="tested-grid">
+        <div class="tested-head">
+          <p class="label mono">Tested on every deploy</p>
+          <h2 id="tested-title">This page ships like production code: nothing goes live until the tests pass.</h2>
+          <p class="dek">Every change runs a Playwright suite on desktop and mobile Chromium, an axe-core accessibility scan and a Lighthouse audit. Only then is it uploaded, and the same suite runs again against the live site.</p>
+          <ol class="checks mono" aria-label="Steps in the deploy pipeline">
+            <li><span class="ok" aria-hidden="true">✓</span><span>Playwright: content, links, SEO tags, fonts, mobile menu and layout</span></li>
+            <li><span class="ok" aria-hidden="true">✓</span><span>axe-core: no WCAG 2.1 AA violations</span></li>
+            <li><span class="ok" aria-hidden="true">✓</span><span>Lighthouse: performance, accessibility, best practices, SEO</span></li>
+            <li><span class="ok" aria-hidden="true">✓</span><span>upload over FTPS, only after everything passes</span></li>
+            <li><span class="ok" aria-hidden="true">✓</span><span>live site serves this exact commit</span></li>
+            <li><span class="ok" aria-hidden="true">✓</span><span>the Playwright suite runs again against the live site</span></li>
+          </ol>
         </div>
-    </footer>
+        <div class="results" id="results">
+          <p class="results-title mono">Latest pipeline results</p>
+          <dl class="scores" id="scores" hidden>
+            <div><dt>Playwright tests<small class="mono">desktop + mobile Chromium</small></dt><dd data-q="tests">–</dd></div>
+            <div><dt>Accessibility violations<small class="mono">axe-core, WCAG 2.1 AA</small></dt><dd data-q="axe">–</dd></div>
+            <div><dt>Lighthouse performance<small class="mono">mobile</small></dt><dd data-q="performance">–</dd></div>
+            <div><dt>Lighthouse accessibility<small class="mono">mobile</small></dt><dd data-q="accessibility">–</dd></div>
+            <div><dt>Lighthouse best practices<small class="mono">mobile</small></dt><dd data-q="bestPractices">–</dd></div>
+            <div><dt>Lighthouse SEO<small class="mono">mobile</small></dt><dd data-q="seo">–</dd></div>
+          </dl>
+          <p class="results-meta mono" id="results-meta">The pipeline publishes its results here on every deploy. <a href="https://github.com/gdatcu/gdatcu-new-portfolio/actions/workflows/deploy.yml">See every pipeline run</a></p>
+        </div>
+      </div>
+    </section>
 
-    <script src="script.js"></script>
+    <!-- ACADEMY -->
+    <section class="academy" id="academy" aria-labelledby="academy-title">
+      <div class="wrap academy-grid">
+        <div class="academy-head">
+          <p class="label mono">Academy</p>
+          <h2 id="academy-title">QualiAdept is the QA academy I founded. You can start for free.</h2>
+          <p class="dek">Nine practical courses, from zero to ISTQB certification and on to Playwright, security testing and AI agents. Every course has labs that run in the browser, in Romanian and English.</p>
+          <a class="btn btn-invert" href="https://qualiadept.eu/">Visit qualiadept.eu</a>
+        </div>
+        <dl class="academy-facts">
+          <div><dt class="mono">3,880+</dt><dd>questions in the free ISTQB CTFL v4.0 exam simulator, with the official 40-question chapter split and timer</dd></div>
+          <div><dt class="mono">3</dt><dd>coding labs in the browser: Python 3.11, a Linux terminal, and Java 21 / Kotlin</dd></div>
+          <div><dt class="mono">~700</dt><dd>pages of course notes in the free Manual QA Masterclass, 16 sessions plus a final project</dd></div>
+          <div><dt class="mono">OWASP</dt><dd>Top 10 security testing course with a timed exam and a certificate anyone can verify online</dd></div>
+        </dl>
+        <p class="academy-note">I also wrote the <a href="https://skillab.ro/lecture/1259-testare-automata">QA Automation Tester course</a> with Skillab, which takes students from the basics to CI/CD.</p>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section wrap" id="about" aria-labelledby="about-title">
+      <div class="about-grid">
+        <div class="section-head">
+          <p class="label mono">About</p>
+          <h2 id="about-title">I started out writing tests. My biggest impact came from teaching others to write them.</h2>
+        </div>
+        <div class="about-text">
+          <p>I'm a full-stack QA automation engineer. I care about tests that catch real bugs, run fast in CI, and still make sense to the next person who opens them.</p>
+          <p>Alongside my engineering work I train and interview engineers. That keeps my teaching tied to what teams actually need, and keeps my engineering honest about what is easy to learn and what isn't.</p>
+        </div>
+      </div>
+
+      <div class="skills">
+        <div>
+          <h3 class="mono">Testing</h3>
+          <ul><li>End-to-end and UI automation</li><li>API testing</li><li>Performance testing</li><li>Mobile testing</li></ul>
+        </div>
+        <div>
+          <h3 class="mono">Languages &amp; tools</h3>
+          <ul><li>Java, Python, JavaScript, TypeScript</li><li>Playwright, Cypress, Selenium</li><li>RestAssured, Postman</li><li>K6, JMeter</li></ul>
+        </div>
+        <div>
+          <h3 class="mono">DevOps &amp; cloud</h3>
+          <ul><li>Jenkins, GitHub Actions, GitLab CI</li><li>Docker, Kubernetes</li><li>AWS, GCP, Azure</li><li>Test reporting and analytics</li></ul>
+        </div>
+        <div>
+          <h3 class="mono">Credentials</h3>
+          <ul><li>ISTQB Certified Tester Foundation Level</li><li>SAFe 6.0 Agilist</li><li>Trainer, Luxoft Training</li><li>Course author, Skillab</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap">
+        <h2 id="contact-title">Have a test suite nobody trusts, or a team that needs to level up? Tell me about it.</h2>
+        <a class="email mono" href="mailto:me@georgedatcu.com?subject=Let%27s%20talk%20about%20QA">me@georgedatcu.com</a>
+        <p class="contact-links">
+          <a href="https://www.linkedin.com/in/georgedatcu/">LinkedIn</a>
+          <a href="https://github.com/gdatcu">GitHub</a>
+          <a href="https://qualiadept.eu/">QualiAdept</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row mono">
+      <span>© <span id="year">2026</span> George Datcu</span>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
 </body>
 </html>
