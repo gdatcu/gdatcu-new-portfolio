@@ -250,6 +250,28 @@ test.describe('Romanian page', () => {
   });
 });
 
+test.describe('layout in both languages', () => {
+  for (const path of ['/', '/ro/']) {
+    test(`hero fits the first screen and headings stay short (${path})`, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'measured on the desktop viewport');
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const m = await page.evaluate(() => {
+        const lines = (el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+        const cta = document.querySelector('.hero .btn').getBoundingClientRect();
+        const photo = document.querySelector('.hero-photo').getBoundingClientRect();
+        return { h1: lines(document.querySelector('h1')), contact: lines(document.querySelector('#contact-title')),
+                 ctaBottom: cta.bottom, photoTop: photo.top, vh: innerHeight };
+      });
+      expect(m.h1, 'hero headline lines').toBeLessThanOrEqual(4);
+      expect(m.contact, 'contact headline lines').toBeLessThanOrEqual(3);
+      expect(m.ctaBottom, 'main button visible without scrolling').toBeLessThanOrEqual(m.vh);
+      expect(m.photoTop, 'portrait starts near the top of the hero').toBeLessThan(m.vh / 2);
+    });
+  }
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
