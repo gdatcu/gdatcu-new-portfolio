@@ -7,6 +7,16 @@ const LIVE = process.env.LIVE === '1';
 const EXPECTED_SHA = process.env.EXPECTED_SHA || '';
 const OWN_HOSTS = ['127.0.0.1', 'localhost', 'georgedatcu.com'];
 
+// Fetch a file from inside the page, so the request carries whatever cookies the host's bot
+// protection set when the browser loaded the home page (plain HTTP clients can get a challenge page).
+async function fetchText(page, path) {
+  if (!page.url().startsWith('http')) await page.goto('/');
+  return page.evaluate(async (p) => {
+    const r = await fetch(p, { cache: 'no-store' });
+    return { status: r.status, text: await r.text() };
+  }, path);
+}
+
 test.describe('home page', () => {
   test('has the title, description, canonical and share tags', async ({ page }) => {
     await page.goto('/');
@@ -156,6 +166,7 @@ test.describe('without JavaScript', () => {
 
 test.describe('site files', () => {
   test('missing pages return 404, and the 404 page links home', async ({ page }) => {
+    await page.goto('/');
     const missing = await page.goto('/this-page-does-not-exist');
     expect(missing.status()).toBe(404);
     const notFound = await page.goto('/404.html');
@@ -164,18 +175,22 @@ test.describe('site files', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   });
 
-  test('publishes robots.txt and a sitemap', async ({ request }) => {
-    const robots = await request.get('/robots.txt');
-    expect(robots.ok()).toBe(true);
-    expect(await robots.text()).toContain('Sitemap: https://georgedatcu.com/sitemap.xml');
-    const sitemap = await request.get('/sitemap.xml');
-    expect(sitemap.ok()).toBe(true);
-    expect(await sitemap.text()).toContain('<loc>https://georgedatcu.com/</loc>');
+  test('publishes robots.txt and a sitemap', async ({ page }) => {
+    const robots = await fetchText(page, '/robots.txt');
+    expect(robots.status).toBe(200);
+    expect(robots.text).toContain('Sitemap: https://georgedatcu.com/sitemap.xml');
+    const sitemap = await fetchText(page, '/sitemap.xml');
+    expect(sitemap.status).toBe(200);
+    expect(sitemap.text).toContain('<loc>https://georgedatcu.com/</loc>');
   });
 
-  test('the live site serves this commit', async ({ request }) => {
+  test('the live site serves this commit', async ({ page }) => {
     test.skip(!LIVE || !EXPECTED_SHA, 'only checked against the live site after a deploy');
-    const r = await request.get(`/version.txt?nc=${Date.now()}`);
-    expect((await r.text()).trim()).toBe(EXPECTED_SHA);
+    test.setTimeout(120_000);
+    await expect.poll(async () => (await fetchText(page, `/version.txt?nc=${Date.now()}`)).text.trim(), {
+      message: 'version.txt on the live site should match the deployed commit',
+      timeout: 90_000,
+      intervals: [2_000, 5_000, 10_000],
+    }).toBe(EXPECTED_SHA);
   });
 });
