@@ -48,8 +48,8 @@ jobs:
       - name: Version the CSS and JS links (cache busting)
         run: |
           v="${GITHUB_SHA::8}"
-          sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"script\.js\"#src=\"script.js?v=$v\"#" index.html 404.html
-          grep -c "?v=$v" index.html 404.html
+          sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"(/?)script\.js\"#src=\"\1script.js?v=$v\"#" index.html 404.html ro/index.html
+          grep -c "?v=$v" index.html 404.html ro/index.html
 
       - name: Serve the site locally
         run: |
@@ -65,7 +65,7 @@ jobs:
           BASE_URL: http://127.0.0.1:8080
         run: npx playwright test
 
-      - name: Lighthouse (3 mobile runs, 1 desktop run)
+      - name: Lighthouse (3 mobile runs, 1 desktop run, 1 run of the Romanian page)
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || node -e "console.log(require('playwright-core').chromium.executablePath())")"
           echo "Using Chrome at $CHROME_PATH"
@@ -77,6 +77,10 @@ jobs:
           done
           npx lighthouse http://127.0.0.1:8080/ --quiet --output=json --preset=desktop \
             --output-path=reports/lighthouse-desktop.json \
+            --only-categories=performance,accessibility,best-practices,seo --skip-audits=canonical \
+            --chrome-flags="--headless=new --no-sandbox"
+          npx lighthouse http://127.0.0.1:8080/ro/ --quiet --output=json \
+            --output-path=reports/lighthouse-ro-mobile.json \
             --only-categories=performance,accessibility,best-practices,seo --skip-audits=canonical \
             --chrome-flags="--headless=new --no-sandbox"
 
@@ -130,7 +134,7 @@ jobs:
 
       - name: Check that the required files exist
         run: |
-          for f in index.html styles.css script.js portrait.jpg portrait-480.jpg og-image.jpg favicon.ico 404.html robots.txt sitemap.xml fonts/archivo-latin-400.woff2; do
+          for f in index.html ro/index.html styles.css script.js portrait.jpg portrait-480.jpg og-image.jpg favicon.ico 404.html robots.txt sitemap.xml fonts/archivo-latin-400.woff2; do
             test -f "$f" || { echo "::error::$f is missing from the repo"; exit 1; }
           done
 
@@ -146,8 +150,8 @@ jobs:
       - name: Version the CSS and JS links (cache busting)
         run: |
           v="${GITHUB_SHA::8}"
-          sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"script\.js\"#src=\"script.js?v=$v\"#" index.html 404.html
-          grep -c "?v=$v" index.html 404.html
+          sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"(/?)script\.js\"#src=\"\1script.js?v=$v\"#" index.html 404.html ro/index.html
+          grep -c "?v=$v" index.html 404.html ro/index.html
 
       - name: Upload changed files to Hostico
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
