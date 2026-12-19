@@ -1,8 +1,13 @@
-// George Datcu — portfolio
+// George Datcu — portfolio (English at /, Romanian at /ro/)
 // All content is visible without JavaScript. This script adds the mobile menu, the header
 // state, the one-time test-run animation and the pipeline results published in quality.json.
 
 (function () {
+  var RO = (document.documentElement.lang || '').slice(0, 2) === 'ro';
+  var T = RO
+    ? { menu: 'Meniu', close: 'Închide', measured: 'Măsurat pe commit-ul ', run: 'Vezi rularea din pipeline', locale: 'ro-RO' }
+    : { menu: 'Menu', close: 'Close', measured: 'Measured on commit ', run: 'See the pipeline run', locale: 'en-GB' };
+
   var menuBtn = document.getElementById('menuBtn');
   var nav = document.getElementById('siteNav');
   var header = document.querySelector('.site-header');
@@ -10,14 +15,14 @@
   function closeMenu() {
     nav.classList.remove('open');
     menuBtn.setAttribute('aria-expanded', 'false');
-    menuBtn.textContent = 'Menu';
+    menuBtn.textContent = T.menu;
   }
 
   if (menuBtn && nav) {
     menuBtn.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      menuBtn.textContent = open ? 'Close' : 'Menu';
+      menuBtn.textContent = open ? T.close : T.menu;
     });
     nav.addEventListener('click', function (e) {
       if (e.target.tagName === 'A' && nav.classList.contains('open')) closeMenu();
@@ -63,14 +68,14 @@
 
         var when = '';
         try {
-          when = new Date(q.generatedAt).toLocaleString('en-GB', {
+          when = new Date(q.generatedAt).toLocaleString(T.locale, {
             day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
             timeZone: 'Europe/Bucharest', timeZoneName: 'short'
           });
         } catch (e) { when = ''; }
         var repo = 'https://github.com/gdatcu/gdatcu-new-portfolio';
         var runUrl = /^https:\/\/github\.com\/gdatcu\/gdatcu-new-portfolio\/actions\/runs\/\d+$/.test(q.runUrl || '') ? q.runUrl : repo + '/actions/workflows/deploy.yml';
-        meta.textContent = 'Measured on commit ';
+        meta.textContent = T.measured;
         var c = document.createElement('a');
         c.href = repo + '/commit/' + q.commit;
         c.textContent = q.commit.slice(0, 7);
@@ -78,7 +83,7 @@
         meta.appendChild(document.createTextNode((when ? ', ' + when : '') + '. '));
         var r = document.createElement('a');
         r.href = runUrl;
-        r.textContent = 'See the pipeline run';
+        r.textContent = T.run;
         meta.appendChild(r);
       })
       .catch(function () {});
