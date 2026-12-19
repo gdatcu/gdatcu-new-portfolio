@@ -330,6 +330,13 @@ p { margin: 0; }
 .notfound h1 { font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: 1.02; letter-spacing: -0.035em; max-width: 18ch; }
 .notfound .actions { margin-top: 36px; }
 
+
+/* Headlines: balanced line breaks in both languages; Romanian runs longer, so it gets a slightly smaller display size */
+h1, h2 { text-wrap: balance; }
+html[lang="ro"] .hero h1 { font-size: clamp(2.2rem, 4.5vw, 4.3rem); max-width: 18ch; }
+html[lang="ro"] .contact h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); }
+html[lang="ro"] .section h2, html[lang="ro"] .academy h2 { font-size: clamp(1.75rem, 3vw, 2.8rem); }
+
 /* Responsive */
 @media (max-width: 1040px) {
   .hero-text { grid-column: 1 / -1; }
