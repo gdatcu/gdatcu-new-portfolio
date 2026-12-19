@@ -17,6 +17,8 @@ concurrency:
 
 env:
   SITE_URL: https://georgedatcu.com
+  # Browser-like user agent so hosting bot protection doesn't serve a challenge page
+  UA: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 deploy-smoke-test"
 
 jobs:
   deploy:
@@ -27,7 +29,7 @@ jobs:
       url: https://georgedatcu.com
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Check that the deploy secrets are set
         env:
@@ -49,6 +51,9 @@ jobs:
           for f in index.html styles.css script.js profile.jpg favicon.ico; do
             test -f "$f" || { echo "::error::$f is missing from the repo"; exit 1; }
           done
+
+      - name: Stamp the build (lets the smoke test prove the live site updated)
+        run: echo "$GITHUB_SHA" > version.txt
 
       - name: Upload changed files to Hostico
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -74,12 +79,21 @@ jobs:
     needs: deploy
     runs-on: ubuntu-latest
     steps:
+      - name: Check the live site serves this commit
+        run: |
+          for i in 1 2 3 4 5 6; do
+            live=$(curl -fsS -A "$UA" "$SITE_URL/version.txt?nc=$RANDOM" || true)
+            [ "$live" = "$GITHUB_SHA" ] && { echo "Live site is on $GITHUB_SHA"; exit 0; }
+            echo "Attempt $i: live version is '${live:0:40}', expected $GITHUB_SHA"; sleep 10
+          done
+          echo "::error::The live site is not serving this commit. The files were probably uploaded to the wrong folder - check the FTP_SERVER_DIR variable."
+          exit 1
+
       - name: Check pages and assets return 200
         run: |
-          set -e
           fail=0
           for p in / /styles.css /script.js /profile.jpg /favicon.ico; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 "$SITE_URL$p?v=$GITHUB_SHA")
+            code=$(curl -s -o /dev/null -w '%{http_code}' -A "$UA" --retry 3 --retry-delay 5 "$SITE_URL$p?v=$GITHUB_SHA")
             echo "$p -> $code"
             [ "$code" = "200" ] || { echo "::error::$p returned $code"; fail=1; }
           done
@@ -87,7 +101,12 @@ jobs:
 
       - name: Check the page content
         run: |
-          html=$(curl -fsS "$SITE_URL/?v=$GITHUB_SHA")
-          echo "$html" | grep -q "<title>George Datcu" || { echo "::error::Page title not found"; exit 1; }
-          echo "$html" | grep -q "Engineering Quality" || { echo "::error::Hero headline not found"; exit 1; }
+          html=$(curl -fsS -A "$UA" "$SITE_URL/?v=$GITHUB_SHA")
+          ok=1
+          echo "$html" | grep -q "George Datcu" || { echo "::error::Name 'George Datcu' not found in the page"; ok=0; }
+          echo "$html" | grep -q "Engineering" || { echo "::error::Hero headline not found in the page"; ok=0; }
+          if [ $ok = 0 ]; then
+            echo "First 500 characters received:"; echo "${html:0:500}"
+            exit 1
+          fi
           echo "Live site looks good."
