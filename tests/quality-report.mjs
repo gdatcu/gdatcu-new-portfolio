@@ -35,11 +35,12 @@ if (playwright.failed > 0) failures.push(`${playwright.failed} Playwright test(s
 if (playwright.passed === 0) failures.push('no Playwright tests passed');
 
 // axe-core (written by the accessibility test, one file per project)
-const axeFiles = fs.readdirSync('reports').filter((f) => /^axe-(desktop|mobile)\.json$/.test(f));
+const axeFiles = fs.readdirSync('reports').filter((f) => /^axe-(ro-)?(desktop|mobile)\.json$/.test(f));
 if (axeFiles.length === 0) failures.push('no axe results found');
 const axeRuns = axeFiles.map((f) => read(`reports/${f}`));
 const axe = {
   standard: 'WCAG 2.1 AA',
+  pages: ['/', '/ro/'],
   violations: axeRuns.reduce((n, r) => n + r.violations, 0),
   rulesPassed: Math.min(...axeRuns.map((r) => r.rulesPassed)),
 };
@@ -50,7 +51,9 @@ const mobileRuns = fs.readdirSync('reports').filter((f) => /^lighthouse-mobile-\
   .map((f) => lighthouse(`reports/${f}`)).sort((x, y) => x.performance - y.performance);
 const mobile = mobileRuns[Math.floor(mobileRuns.length / 2)];
 const desktop = lighthouse('reports/lighthouse-desktop.json');
-for (const [name, res] of [['mobile', mobile], ['desktop', desktop]]) {
+const roMobile = fs.existsSync('reports/lighthouse-ro-mobile.json') ? lighthouse('reports/lighthouse-ro-mobile.json') : null;
+if (!roMobile) failures.push('no Lighthouse run for the Romanian page');
+for (const [name, res] of [['mobile', mobile], ['desktop', desktop], ...(roMobile ? [['Romanian page mobile', roMobile]] : [])]) {
   for (const [k, min] of Object.entries(THRESHOLDS)) {
     if (!(res[k] >= min)) failures.push(`Lighthouse ${name} ${k} is ${res[k]}, needs ${min}`);
   }
@@ -64,7 +67,7 @@ const quality = {
   runUrl: process.env.GITHUB_RUN_ID ? `${server}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}` : '',
   playwright,
   axe,
-  lighthouse: { mobile, desktop, mobileRuns: mobileRuns.length, note: 'Measured in CI on the built site before upload; canonical audit skipped because the page is served from localhost.' },
+  lighthouse: { mobile, desktop, roMobile, mobileRuns: mobileRuns.length, note: 'Measured in CI on the built site before upload; canonical audit skipped because the page is served from localhost.' },
   thresholds: THRESHOLDS,
   passed: failures.length === 0,
 };
@@ -81,6 +84,7 @@ const summary = [
   '|---|---|---|---|---|---|---|---|',
   row(`Mobile (median of ${mobileRuns.length})`, mobile),
   row('Desktop', desktop),
+  ...(roMobile ? [row('Romanian page (/ro/), mobile', roMobile)] : []),
   '',
   failures.length ? `**Failed:**\n${failures.map((f) => `- ${f}`).join('\n')}` : 'All thresholds met.',
 ].join('\n');
