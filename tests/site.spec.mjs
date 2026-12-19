@@ -194,7 +194,7 @@ test.describe('Romanian page', () => {
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     }
     await expect(page.locator('.tests li')).toHaveCount(6);
-    await expect(page.locator('h1')).toContainText('suită de teste');
+    await expect(page.locator('h1')).toContainText('test instabil');
     await expect(page.getByRole('link', { name: 'Hai să vorbim' })).toHaveAttribute('href', /^mailto:me@georgedatcu\.com/);
     const text = await page.locator('main').innerText();
     for (const english of ['Start a conversation', 'Selected work', 'Tested on every deploy', 'Latest pipeline results', 'See the work']) {
