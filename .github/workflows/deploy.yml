@@ -171,20 +171,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Wait until the live site serves this commit
+      - name: Show what a plain HTTP client gets (diagnostic only)
+        continue-on-error: true
         run: |
-          for i in 1 2 3 4 5 6; do
-            live=$(curl -fsS -A "$UA" "$SITE_URL/version.txt?nc=$RANDOM" || true)
-            [ "$live" = "$GITHUB_SHA" ] && { echo "Live site is on $GITHUB_SHA"; exit 0; }
-            echo "Attempt $i: live version is '${live:0:40}', expected $GITHUB_SHA"; sleep 10
-          done
-          echo "::error::The live site is not serving this commit. The files were probably uploaded to the wrong folder - check the FTP_SERVER_DIR variable."
-          exit 1
-
-      - name: Check the published quality report
-        run: |
-          curl -fsS -A "$UA" "$SITE_URL/quality.json?nc=$RANDOM" | grep -q "\"commit\": \"$GITHUB_SHA\"" \
-            || { echo "::error::quality.json on the live site is not from this commit"; exit 1; }
+          # Some hosts answer non-browser clients from cloud IPs with a challenge page.
+          # The real checks below run in Chromium; this just records what curl sees.
+          curl -sS -A "$UA" -o /tmp/version.body -D - "$SITE_URL/version.txt?nc=$RANDOM" | head -n 15 || true
+          echo "--- first 300 bytes ---"; head -c 300 /tmp/version.body || true; echo
 
       - name: Checkout
         uses: actions/checkout@v5
@@ -200,7 +193,7 @@ jobs:
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
 
-      - name: Run the Playwright suite against the live site
+      - name: Run the Playwright suite against the live site (also checks version.txt and quality.json)
         env:
           BASE_URL: ${{ env.SITE_URL }}
           LIVE: "1"
