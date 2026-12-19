@@ -30,8 +30,10 @@ jobs:
           EXPECTED: 541f69c4ff61ca1920886f537cf9a3ef72733fcc
         run: |
           set -e
-          # Password comes from LFTP_PASSWORD (never on the command line or in the log)
-          ftp() { lftp --env-password -u "$FTP_USERNAME" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set net:max-retries 2; set net:timeout 20; $1; bye" "ftp://$FTP_SERVER"; }
+          # Password comes from LFTP_PASSWORD (never on the command line or in the log).
+          # Hostico's FTP certificate is issued for the server's own hostname, not FTP_SERVER,
+          # so the name check is off here, as it already is in the deploy upload. Still encrypted.
+          ftp() { lftp --env-password -u "$FTP_USERNAME" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no; set net:max-retries 2; set net:timeout 20; $1; bye" "ftp://$FTP_SERVER"; }
 
           echo "Root of the FTP account (should be the live site):"
           ftp "cls -1" | tee /tmp/root.txt
