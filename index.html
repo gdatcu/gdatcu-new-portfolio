@@ -224,14 +224,14 @@
         <div class="tested-head">
           <p class="label mono">Tested on every deploy</p>
           <h2 id="tested-title">This page ships like production code: nothing goes live until the tests pass.</h2>
-          <p class="dek">Every change runs a Playwright suite on desktop and mobile Chromium, an axe-core accessibility scan and a Lighthouse audit. Only then is it uploaded, and the same suite runs again against the live site.</p>
+          <p class="dek">Every change runs a Playwright suite on desktop and mobile Chromium, an axe-core accessibility scan and a Lighthouse audit. Nothing is uploaded unless all of them pass, and the results below are published with the commit they measured.</p>
           <ol class="checks mono" aria-label="Steps in the deploy pipeline">
             <li><span class="ok" aria-hidden="true">✓</span><span>Playwright: content, links, SEO tags, fonts, mobile menu and layout</span></li>
             <li><span class="ok" aria-hidden="true">✓</span><span>axe-core: no WCAG 2.1 AA violations</span></li>
             <li><span class="ok" aria-hidden="true">✓</span><span>Lighthouse: performance, accessibility, best practices, SEO</span></li>
             <li><span class="ok" aria-hidden="true">✓</span><span>upload over FTPS, only after everything passes</span></li>
-            <li><span class="ok" aria-hidden="true">✓</span><span>live site serves this exact commit</span></li>
-            <li><span class="ok" aria-hidden="true">✓</span><span>the Playwright suite runs again against the live site</span></li>
+            <li><span class="ok" aria-hidden="true">✓</span><span>styles and scripts versioned per commit, so no visitor gets a stale mix</span></li>
+            <li><span class="ok" aria-hidden="true">✓</span><span>results published with the commit they measured</span></li>
           </ol>
         </div>
         <div class="results" id="results">
