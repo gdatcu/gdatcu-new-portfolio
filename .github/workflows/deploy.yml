@@ -45,6 +45,12 @@ jobs:
           echo "$GITHUB_SHA" > version.txt
           echo '{"status":"pending"}' > quality.json
 
+      - name: Version the CSS and JS links (cache busting)
+        run: |
+          v="${GITHUB_SHA::8}"
+          sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"script\.js\"#src=\"script.js?v=$v\"#" index.html 404.html
+          grep -c "?v=$v" index.html 404.html
+
       - name: Serve the site locally
         run: |
           nohup python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/server.log 2>&1 &
@@ -137,6 +143,12 @@ jobs:
       - name: Stamp the build (lets the live check prove the site updated)
         run: echo "$GITHUB_SHA" > version.txt
 
+      - name: Version the CSS and JS links (cache busting)
+        run: |
+          v="${GITHUB_SHA::8}"
+          sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"script\.js\"#src=\"script.js?v=$v\"#" index.html 404.html
+          grep -c "?v=$v" index.html 404.html
+
       - name: Upload changed files to Hostico
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -171,29 +183,42 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Show what a plain HTTP client gets (diagnostic only)
-        continue-on-error: true
+      - name: Check whether the host lets CI runners through
+        id: probe
         run: |
-          # Some hosts answer non-browser clients from cloud IPs with a challenge page.
-          # The real checks below run in Chromium; this just records what curl sees.
-          curl -sS -A "$UA" -o /tmp/version.body -D - "$SITE_URL/version.txt?nc=$RANDOM" | head -n 15 || true
-          echo "--- first 300 bytes ---"; head -c 300 /tmp/version.body || true; echo
+          body=$(curl -sS -A "$UA" "$SITE_URL/version.txt?nc=$RANDOM" || true)
+          if echo "$body" | grep -q "wsidchk"; then
+            echo "blocked=true" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Live tests skipped::The host's bot protection answers GitHub's runners with a JavaScript challenge, so the live site could not be tested from CI. Everything was tested before upload and the upload succeeded."
+            {
+              echo "### Live tests skipped"
+              echo "The host's bot protection served a challenge page to the CI runner. Pre-deploy tests passed and the upload succeeded."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "blocked=false" >> "$GITHUB_OUTPUT"
+            echo "Live version.txt: '$(echo "$body" | head -c 60)'"
+          fi
 
       - name: Checkout
+        if: steps.probe.outputs.blocked != 'true'
         uses: actions/checkout@v5
 
       - name: Set up Node.js
+        if: steps.probe.outputs.blocked != 'true'
         uses: actions/setup-node@v5
         with:
           node-version: 22
 
       - name: Install test tools
+        if: steps.probe.outputs.blocked != 'true'
         run: npm install --no-audit --no-fund
 
       - name: Install Chromium for Playwright
+        if: steps.probe.outputs.blocked != 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Run the Playwright suite against the live site (also checks version.txt and quality.json)
+        if: steps.probe.outputs.blocked != 'true'
         env:
           BASE_URL: ${{ env.SITE_URL }}
           LIVE: "1"
@@ -201,7 +226,7 @@ jobs:
         run: npx playwright test
 
       - name: Keep the live test reports
-        if: always()
+        if: always() && steps.probe.outputs.blocked != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: live-test-reports
