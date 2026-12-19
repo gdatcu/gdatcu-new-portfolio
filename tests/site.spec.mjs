@@ -1,0 +1,181 @@
+import fs from 'node:fs';
+import { test, expect } from '@playwright/test';
+import * as axeModule from '@axe-core/playwright';
+
+const AxeBuilder = axeModule.default?.default ?? axeModule.default ?? axeModule.AxeBuilder;
+const LIVE = process.env.LIVE === '1';
+const EXPECTED_SHA = process.env.EXPECTED_SHA || '';
+const OWN_HOSTS = ['127.0.0.1', 'localhost', 'georgedatcu.com'];
+
+test.describe('home page', () => {
+  test('has the title, description, canonical and share tags', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveTitle(/^George Datcu/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /QA automation/i);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://georgedatcu.com/');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://georgedatcu.com/og-image.jpg');
+  });
+
+  test('describes George as a Person for search engines', async ({ page }) => {
+    await page.goto('/');
+    const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(data['@type']).toBe('Person');
+    expect(data.name).toBe('George Datcu');
+    expect(data.sameAs).toContain('https://qualiadept.eu/');
+  });
+
+  test('shows one headline and the main call to action', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toBeVisible();
+    const cta = page.getByRole('link', { name: 'Start a conversation' });
+    await expect(cta).toBeVisible();
+    await expect(cta).toHaveAttribute('href', /^mailto:me@georgedatcu\.com/);
+  });
+
+  test('every menu link points to a section on the page', async ({ page }) => {
+    await page.goto('/');
+    const hrefs = await page.locator('#siteNav a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    expect(hrefs.length).toBeGreaterThanOrEqual(5);
+    for (const href of hrefs) {
+      expect(href).toMatch(/^#[a-z]+$/);
+      await expect(page.locator(href)).toHaveCount(1);
+    }
+  });
+
+  test('loads the portrait', async ({ page }) => {
+    await page.goto('/');
+    const img = page.locator('.hero-photo img');
+    await expect(img).toHaveAttribute('alt', /George Datcu/);
+    await expect.poll(() => img.evaluate((i) => (i.complete ? i.naturalWidth : 0))).toBeGreaterThan(0);
+  });
+
+  test('uses only self-hosted fonts and makes no third-party requests', async ({ page }) => {
+    const external = [];
+    page.on('request', (r) => {
+      const host = new URL(r.url()).hostname;
+      if (!OWN_HOSTS.includes(host)) external.push(r.url());
+    });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    expect(external).toEqual([]);
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const families = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, ''));
+      return [...new Set(families)].sort();
+    });
+    expect(loaded).toEqual(expect.arrayContaining(['Archivo', 'JetBrains Mono']));
+  });
+
+  test('does not scroll sideways', async ({ page }) => {
+    await page.goto('/');
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  });
+
+  test('has no broken requests or script errors', async ({ page }) => {
+    const problems = [];
+    page.on('pageerror', (e) => problems.push(`script error: ${e.message}`));
+    page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
+    page.on('requestfailed', (r) => problems.push(`failed: ${r.url()}`));
+    await page.goto('/', { waitUntil: 'networkidle' });
+    expect(problems).toEqual([]);
+  });
+
+  test('opens and closes the mobile menu', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'the menu button only appears on small screens');
+    await page.goto('/');
+    const button = page.locator('#menuBtn');
+    const nav = page.locator('#siteNav');
+    await expect(nav).toBeHidden();
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(nav).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(nav).toBeHidden();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('renders the pipeline results from quality.json', async ({ page }) => {
+    const fakeSha = 'a'.repeat(40);
+    if (!LIVE) {
+      await page.route('**/quality.json', (route) => route.fulfill({
+        json: {
+          commit: fakeSha,
+          generatedAt: '2026-12-19T20:00:00Z',
+          runUrl: 'https://github.com/gdatcu/gdatcu-new-portfolio/actions/runs/1',
+          playwright: { passed: 20, failed: 0 },
+          axe: { violations: 0 },
+          lighthouse: { mobile: { performance: 97, accessibility: 100, bestPractices: 100, seo: 100 } },
+        },
+      }));
+    }
+    await page.goto('/');
+    await expect(page.locator('#scores')).toBeVisible();
+    await expect(page.locator('[data-q="axe"]')).toHaveText('0');
+    if (!LIVE) await expect(page.locator('[data-q="tests"]')).toHaveText('20/20');
+    const sha = LIVE ? EXPECTED_SHA || '[0-9a-f]{40}' : fakeSha;
+    await expect(page.locator('#results-meta a').first()).toHaveAttribute('href', new RegExp(`/commit/${sha}$`));
+  });
+
+  test('has no WCAG 2.1 AA accessibility violations', async ({ page }, testInfo) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    fs.mkdirSync('reports', { recursive: true });
+    fs.writeFileSync(
+      `reports/axe-${testInfo.project.name}${LIVE ? '-live' : ''}.json`,
+      JSON.stringify({
+        violations: results.violations.length,
+        rulesPassed: results.passes.length,
+        incomplete: results.incomplete.length,
+        details: results.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map((n) => n.target.join(' ')) })),
+      }, null, 2),
+    );
+    expect(results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length} element(s))`)).toEqual([]);
+  });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('all content is visible', async ({ page }) => {
+    await page.goto('/');
+    for (const id of ['services', 'work', 'tested', 'academy', 'about', 'contact']) {
+      await expect(page.locator(`#${id}`)).toBeVisible();
+    }
+    await expect(page.locator('.tests li')).toHaveCount(6);
+    const transparent = await page.locator('main h1, main h2, main h3, main p, main li').evaluateAll(
+      (els) => els.filter((e) => parseFloat(getComputedStyle(e).opacity) < 1).length,
+    );
+    expect(transparent).toBe(0);
+  });
+});
+
+test.describe('site files', () => {
+  test('missing pages return 404, and the 404 page links home', async ({ page }) => {
+    const missing = await page.goto('/this-page-does-not-exist');
+    expect(missing.status()).toBe(404);
+    const notFound = await page.goto('/404.html');
+    expect(notFound.status()).toBe(200);
+    await expect(page.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  });
+
+  test('publishes robots.txt and a sitemap', async ({ request }) => {
+    const robots = await request.get('/robots.txt');
+    expect(robots.ok()).toBe(true);
+    expect(await robots.text()).toContain('Sitemap: https://georgedatcu.com/sitemap.xml');
+    const sitemap = await request.get('/sitemap.xml');
+    expect(sitemap.ok()).toBe(true);
+    expect(await sitemap.text()).toContain('<loc>https://georgedatcu.com/</loc>');
+  });
+
+  test('the live site serves this commit', async ({ request }) => {
+    test.skip(!LIVE || !EXPECTED_SHA, 'only checked against the live site after a deploy');
+    const r = await request.get(`/version.txt?nc=${Date.now()}`);
+    expect((await r.text()).trim()).toBe(EXPECTED_SHA);
+  });
+});

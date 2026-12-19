@@ -1,8 +1,8 @@
-name: Deploy to Hostico
+name: Test and deploy
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     paths-ignore:
       - "README.md"
   workflow_dispatch:
@@ -10,19 +10,95 @@ on:
 permissions:
   contents: read
 
-# Never run two deploys at the same time
+# One run at a time per branch; never cancel a deploy halfway
 concurrency:
-  group: deploy-production
+  group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
 env:
   SITE_URL: https://georgedatcu.com
-  # Browser-like user agent so hosting bot protection doesn't serve a challenge page
+  # Browser-like user agent so hosting bot protection doesn't serve a challenge page to curl
   UA: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 deploy-smoke-test"
 
 jobs:
+  test:
+    name: Test (Playwright, axe, Lighthouse)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install test tools
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Stamp the build
+        run: |
+          echo "$GITHUB_SHA" > version.txt
+          echo '{"status":"pending"}' > quality.json
+
+      - name: Serve the site locally
+        run: |
+          nohup python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:8080/ && exit 0
+            sleep 0.5
+          done
+          echo "::error::The local web server did not start"; cat /tmp/server.log; exit 1
+
+      - name: Playwright and axe-core (desktop + mobile)
+        env:
+          BASE_URL: http://127.0.0.1:8080
+        run: npx playwright test
+
+      - name: Lighthouse (3 mobile runs, 1 desktop run)
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || node -e "console.log(require('playwright-core').chromium.executablePath())")"
+          echo "Using Chrome at $CHROME_PATH"
+          for i in 1 2 3; do
+            npx lighthouse http://127.0.0.1:8080/ --quiet --output=json \
+              --output-path=reports/lighthouse-mobile-$i.json \
+              --only-categories=performance,accessibility,best-practices,seo --skip-audits=canonical \
+              --chrome-flags="--headless=new --no-sandbox"
+          done
+          npx lighthouse http://127.0.0.1:8080/ --quiet --output=json --preset=desktop \
+            --output-path=reports/lighthouse-desktop.json \
+            --only-categories=performance,accessibility,best-practices,seo --skip-audits=canonical \
+            --chrome-flags="--headless=new --no-sandbox"
+
+      - name: Quality report and thresholds
+        run: node tests/quality-report.mjs
+
+      - name: Keep quality.json for the deploy
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality
+          path: quality.json
+          retention-days: 30
+
+      - name: Keep the test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            reports/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
   deploy:
     name: Upload site over FTPS
+    needs: test
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -48,11 +124,17 @@ jobs:
 
       - name: Check that the required files exist
         run: |
-          for f in index.html styles.css script.js profile.jpg favicon.ico; do
+          for f in index.html styles.css script.js portrait.jpg portrait-480.jpg og-image.jpg favicon.ico 404.html robots.txt sitemap.xml fonts/archivo-latin-400.woff2; do
             test -f "$f" || { echo "::error::$f is missing from the repo"; exit 1; }
           done
 
-      - name: Stamp the build (lets the smoke test prove the live site updated)
+      - name: Get the quality report from the test job
+        uses: actions/download-artifact@v4
+        with:
+          name: quality
+          path: .
+
+      - name: Stamp the build (lets the live check prove the site updated)
         run: echo "$GITHUB_SHA" > version.txt
 
       - name: Upload changed files to Hostico
@@ -73,15 +155,23 @@ jobs:
             **/.git*/**
             **/.github/**
             **/node_modules/**
+            **/tests/**
+            **/reports/**
+            **/test-results/**
             README.md
+            package.json
+            package-lock.json
+            playwright.config.mjs
           log-level: standard
 
-  smoke-test:
-    name: Smoke test the live site
+  live-test:
+    name: Test the live site
     needs: deploy
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Check the live site serves this commit
+      - name: Wait until the live site serves this commit
         run: |
           for i in 1 2 3 4 5 6; do
             live=$(curl -fsS -A "$UA" "$SITE_URL/version.txt?nc=$RANDOM" || true)
@@ -91,24 +181,39 @@ jobs:
           echo "::error::The live site is not serving this commit. The files were probably uploaded to the wrong folder - check the FTP_SERVER_DIR variable."
           exit 1
 
-      - name: Check pages and assets return 200
+      - name: Check the published quality report
         run: |
-          fail=0
-          for p in / /styles.css /script.js /profile.jpg /favicon.ico; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' -A "$UA" --retry 3 --retry-delay 5 "$SITE_URL$p?v=$GITHUB_SHA")
-            echo "$p -> $code"
-            [ "$code" = "200" ] || { echo "::error::$p returned $code"; fail=1; }
-          done
-          exit $fail
+          curl -fsS -A "$UA" "$SITE_URL/quality.json?nc=$RANDOM" | grep -q "\"commit\": \"$GITHUB_SHA\"" \
+            || { echo "::error::quality.json on the live site is not from this commit"; exit 1; }
 
-      - name: Check the page content
-        run: |
-          html=$(curl -fsS -A "$UA" "$SITE_URL/?v=$GITHUB_SHA")
-          ok=1
-          echo "$html" | grep -q "George Datcu" || { echo "::error::Name 'George Datcu' not found in the page"; ok=0; }
-          echo "$html" | grep -q "Engineering" || { echo "::error::Hero headline not found in the page"; ok=0; }
-          if [ $ok = 0 ]; then
-            echo "First 500 characters received:"; echo "${html:0:500}"
-            exit 1
-          fi
-          echo "Live site looks good."
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install test tools
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the Playwright suite against the live site
+        env:
+          BASE_URL: ${{ env.SITE_URL }}
+          LIVE: "1"
+          EXPECTED_SHA: ${{ github.sha }}
+        run: npx playwright test
+
+      - name: Keep the live test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-test-reports
+          path: |
+            reports/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
