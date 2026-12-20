@@ -58,6 +58,8 @@ test.describe('home page', () => {
     const img = page.locator('.hero-photo img');
     await expect(img).toHaveAttribute('alt', /George Datcu/);
     await expect.poll(() => img.evaluate((i) => (i.complete ? i.naturalWidth : 0))).toBeGreaterThan(0);
+    // Browsers get the small WebP version, not the JPEG fallback
+    expect(await img.evaluate((i) => i.currentSrc)).toMatch(/portrait-\d+\.webp$/);
   });
 
   test('uses only self-hosted fonts and makes no third-party requests', async ({ page }) => {
