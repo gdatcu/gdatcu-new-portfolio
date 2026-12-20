@@ -287,6 +287,39 @@ test.describe('case studies', () => {
   }
 });
 
+test.describe('small phones (360 px)', () => {
+  for (const path of ['/', '/ro/']) {
+    test(`every block uses the full width and nothing overflows (${path})`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
+      if (!LIVE) await page.route('**/quality.json', (route) => route.fulfill({ json: FAKE_QUALITY }));
+      await page.goto(path);
+      await expect(page.locator('#scores')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(() => {
+        const cw = document.documentElement.clientWidth;
+        const inner = cw - 2 * parseFloat(getComputedStyle(document.querySelector('.wrap')).paddingLeft);
+        const visible = (e) => { const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && !e.closest('thead, .sr'); };
+        const outside = [...document.querySelectorAll('main *')].filter((e) => visible(e)).filter((e) => {
+          const b = e.getBoundingClientRect();
+          return b.width > 0 && (b.right > cw + 0.5 || b.left < -0.5);
+        }).map((e) => `${e.tagName}.${e.className}`);
+        const textOverflow = [...document.querySelectorAll('main *')].filter((e) => visible(e)).filter((e) =>
+          e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'visible',
+        ).map((e) => `${e.tagName}.${e.className}: ${e.innerText.slice(0, 30)}`);
+        const blocks = ['.results', '.tested-head', '.academy-facts', '.case dl', '.case-head', '.hero-text', '.about-text', '.rows .row p']
+          .flatMap((s) => [...document.querySelectorAll(s)])
+          .map((e) => ({ s: e.className || e.tagName, w: e.getBoundingClientRect().width }))
+          .filter((x) => x.w < inner * 0.9);
+        return { scrollWidth: document.documentElement.scrollWidth, cw, outside, textOverflow, narrow: blocks };
+      });
+      expect(r.scrollWidth, 'no horizontal scrolling').toBeLessThanOrEqual(r.cw);
+      expect(r.outside, 'elements outside the screen').toEqual([]);
+      expect(r.textOverflow, 'text spilling out of its box').toEqual([]);
+      expect(r.narrow, 'blocks squeezed into a narrow column').toEqual([]);
+    });
+  }
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
