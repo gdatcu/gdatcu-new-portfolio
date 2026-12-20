@@ -190,14 +190,14 @@ test.describe('Romanian page', () => {
 
   test('has the same sections and track record as the English page', async ({ page }) => {
     await page.goto('/ro/');
-    for (const id of ['services', 'work', 'tested', 'academy', 'about', 'contact']) {
+    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'contact']) {
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     }
     await expect(page.locator('.tests li')).toHaveCount(6);
     await expect(page.locator('h1')).toContainText('Teste automate stabile');
     await expect(page.getByRole('link', { name: 'Hai să vorbim' })).toHaveAttribute('href', /^mailto:me@georgedatcu\.com/);
     const text = await page.locator('main').innerText();
-    for (const english of ['Start a conversation', 'Selected work', 'Tested on every deploy', 'Latest pipeline results', 'See the work']) {
+    for (const english of ['Start a conversation', 'Selected work', 'Tested on every deploy', 'Latest pipeline results', 'See the work', 'Case studies', 'What I did']) {
       expect(text, `English text left on the Romanian page: "${english}"`).not.toContain(english);
     }
   });
@@ -272,12 +272,27 @@ test.describe('layout in both languages', () => {
   }
 });
 
+test.describe('case studies', () => {
+  for (const path of ['/', '/ro/']) {
+    test(`shows four case studies, each with situation, work and result (${path})`, async ({ page }) => {
+      await page.goto(path);
+      const cases = page.locator('#cases .case');
+      await expect(cases).toHaveCount(4);
+      for (let i = 0; i < 4; i++) {
+        await expect(cases.nth(i).locator('h3')).toBeVisible();
+        await expect(cases.nth(i).locator('dt')).toHaveCount(3);
+        await expect(cases.nth(i).locator('.case-result')).not.toBeEmpty();
+      }
+    });
+  }
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('all content is visible', async ({ page }) => {
     await page.goto('/');
-    for (const id of ['services', 'work', 'tested', 'academy', 'about', 'contact']) {
+    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
     await expect(page.locator('.tests li')).toHaveCount(6);
