@@ -1,10 +1,12 @@
 // Tiny static file server for the tests (no Python or extra packages needed).
 // Behaves like the host for what the tests rely on: /dir/ serves index.html, /dir redirects
 // to /dir/, unknown paths return 404 with the 404.html page, .ht* files are never served,
-// and every response carries the "Header always set" headers from .htaccess (incl. the CSP).
+// every response carries the "Header always set" headers from .htaccess (incl. the CSP), and
+// text files are brotli-compressed like on the host, so Lighthouse measures realistic sizes.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 
 const root = process.cwd();
 const port = Number(process.env.PORT || 8080);
@@ -19,8 +21,24 @@ try {
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
-  '.jpg': 'image/jpeg', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+  '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
+
+const COMPRESS = new Set(['.html', '.css', '.js', '.json', '.txt', '.xml', '.svg']);
+
+function send(req, res, status, file) {
+  const ext = path.extname(file);
+  const head = { 'Content-Type': types[ext] || 'application/octet-stream' };
+  const stream = fs.createReadStream(file);
+  stream.on('error', () => res.end());
+  if (COMPRESS.has(ext) && /\bbr\b/.test(req.headers['accept-encoding'] || '')) {
+    res.writeHead(status, { ...head, 'Content-Encoding': 'br', Vary: 'Accept-Encoding' });
+    stream.pipe(zlib.createBrotliCompress()).pipe(res);
+  } else {
+    res.writeHead(status, head);
+    stream.pipe(res);
+  }
+}
 
 http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -30,12 +48,7 @@ http.createServer((req, res) => {
   if (!file.startsWith(root) || path.basename(file).startsWith('.ht')) { res.writeHead(403); res.end(); return; }
   fs.stat(file, (err, st) => {
     if (!err && st.isDirectory()) { res.writeHead(301, { Location: `${p}/` }); res.end(); return; }
-    if (err) {
-      res.writeHead(404, { 'Content-Type': types['.html'] });
-      fs.createReadStream(path.join(root, '404.html')).on('error', () => res.end()).pipe(res);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
+    if (err) { send(req, res, 404, path.join(root, '404.html')); return; }
+    send(req, res, 200, file);
   });
 }).listen(port, '127.0.0.1', () => console.log(`Serving ${root} on http://127.0.0.1:${port}`));
