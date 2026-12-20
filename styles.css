@@ -297,8 +297,6 @@ p { margin: 0; }
 .checks li { display: grid; grid-template-columns: 1.8em minmax(0, 1fr); padding: 13px 0; border-bottom: 1px solid var(--page-rule); }
 
 @media (max-width: 1040px) {
-  .tested-head, .results { grid-column: 1 / -1; }
-  .results { margin-top: 24px; }
 }
 @media (max-width: 720px) {
   .tests { grid-template-columns: minmax(0, 1fr); }
@@ -414,4 +412,15 @@ html[lang="ro"] .section h2, html[lang="ro"] .academy h2 { font-size: clamp(1.75
 @media print {
   .site-header, .menu-btn { display: none; }
   .academy { background: #fff; color: #000; }
+}
+
+/* Pipeline results on tablets and phones (kept last so it overrides the desktop placement) */
+@media (max-width: 1040px) {
+  .tested-head, .results { grid-column: 1 / -1; }
+  .results { margin-top: 40px; }
+}
+@media (max-width: 480px) {
+  .scores > div { gap: 12px; }
+  .scores dt { flex: 1 1 auto; font-size: 14px; }
+  .scores dd { flex: 0 0 auto; font-size: 1.6rem; }
 }
