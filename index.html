@@ -224,6 +224,64 @@
       </div>
     </section>
 
+    <!-- CASE STUDIES -->
+    <section class="section wrap" id="cases" aria-labelledby="cases-title">
+      <div class="section-head">
+        <p class="label mono">Case studies</p>
+        <h2 id="cases-title">Four projects, each with the problem, the work and the result.</h2>
+      </div>
+      <div class="cases">
+        <article class="case">
+          <div class="case-head">
+            <p class="meta mono">ERP · product company with customers worldwide</p>
+            <h3>Automated testing for an external tax module integration</h3>
+            <p class="case-result mono">~1 week, 2 testers → ~1 h 10 min</p>
+          </div>
+          <dl>
+            <div><dt class="mono">Situation</dt><dd>Tax calculation in the ERP is handled by an external module called through an API. Integration and E2E testing for the flows that used it was manual and took about a week for two testers.</dd></div>
+            <div><dt class="mono">What I did</dt><dd>I automated the end-to-end flows that go through the tax module, across all of the product’s interfaces: the desktop app with QF-Test, the web app with Cypress and TypeScript, and mobile with Robotium and Kotlin.</dd></div>
+            <div><dt class="mono">Result</dt><dd>The same flows now run in about 1 hour 10 minutes. The team maintains the tests today.</dd></div>
+          </dl>
+        </article>
+        <article class="case">
+          <div class="case-head">
+            <p class="meta mono">Banking · European bank, Salesforce cloud</p>
+            <h3>A bank’s first application on Salesforce</h3>
+            <p class="case-result mono">Several hundred UI tests, now stable</p>
+          </div>
+          <dl>
+            <div><dt class="mono">Situation</dt><dd>The bank was building its first application on Salesforce, for multi-currency foreign-exchange pricing. UI elements changed often (dynamic elements, iframes), locators broke from one release to the next, and maintaining the automated tests had become practically impossible.</dd></div>
+            <div><dt class="mono">What I did</dt><dd>I tested the application from the start and integrated TestZeus, which identifies elements through alternative and fallback methods, so the tests no longer depend on a single locator.</dd></div>
+            <div><dt class="mono">Result</dt><dd>The suite had several hundred UI tests and failed every few days. After stabilising it, only an occasional single test fails.</dd></div>
+          </dl>
+        </article>
+        <article class="case">
+          <div class="case-head">
+            <p class="meta mono">This website · georgedatcu.com</p>
+            <h3>A personal site shipped like a product</h3>
+            <p class="case-result mono">Tested before every upload</p>
+          </div>
+          <dl>
+            <div><dt class="mono">Situation</dt><dd>A static site (HTML, CSS, JavaScript), uploaded to hosting by hand, with no checks before or after publishing.</dd></div>
+            <div><dt class="mono">What I did</dt><dd>A GitHub Actions pipeline runs Playwright tests on desktop and mobile Chromium, an axe-core accessibility scan (WCAG 2.1 AA) and Lighthouse on both language versions. Files are uploaded over FTPS only if everything passes, then the same tests run against the live site.</dd></div>
+            <div><dt class="mono">Result</dt><dd>Every change is tested before it reaches visitors, and the measured results are published below. Early on, one check found that files had been uploaded to a folder the site doesn’t serve, although the upload had reported success.</dd></div>
+          </dl>
+        </article>
+        <article class="case">
+          <div class="case-head">
+            <p class="meta mono">Training · QA practice apps</p>
+            <h3>Apps built to be tested</h3>
+            <p class="case-result mono">~200 students</p>
+          </div>
+          <dl>
+            <div><dt class="mono">Situation</dt><dd>In courses, exercises on public demo sites have limits: they change without notice, have no documented API, and can’t be used for performance or security testing.</dd></div>
+            <div><dt class="mono">What I did</dt><dd>I built five apps of my own, each for a different kind of testing. hapifyMe is used for UI and API automation, CI/CD, BDD and load testing. Testaurant has Shadow DOM, iframes, slow-loading elements and an OpenAPI 3.0 spec. hapiflix, hapibeats and hapible cover media states, payments and role-based access.</dd></div>
+            <div><dt class="mono">Result</dt><dd>Homework in my automation courses is built on them: REST Assured and Postman tests on the hapifyMe user flow, BDD scenarios with Cucumber and Selenide, and CI/CD pipelines with GitHub Actions or Jenkins. About 200 students have used them so far.</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
     <!-- TESTED ON EVERY DEPLOY -->
     <section class="section wrap" id="tested" aria-labelledby="tested-title">
       <div class="tested-grid">
