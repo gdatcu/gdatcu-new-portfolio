@@ -25,7 +25,9 @@ favicon*, apple-touch-icon.png, android-chrome-*.png   Icons
 tests/site.spec.mjs       Playwright + axe-core suite
 tests/visual.spec.mjs     Screenshot comparison (references in tests/__screenshots__/visual/)
 tests/layout.spec.mjs     Layout sweep and content states (rules in tests/layout-checks.mjs)
-tests/serve.mjs           Local static server used by the tests
+tests/serve.mjs           Local static server used by the tests (applies the .htaccess headers)
+scripts/build.mjs         CI build step: inline CSS + CSP hash
+.htaccess                 Server rules: security headers, caching, 404, no folder listing
 tests/quality-report.mjs  Turns the results into quality.json and enforces thresholds
 playwright.config.mjs, package.json   Test tooling (never uploaded)
 .github/workflows/deploy.yml          Test-and-deploy pipeline
@@ -63,6 +65,20 @@ Every push runs [`deploy.yml`](.github/workflows/deploy.yml). Pushes that only c
    - Hostico's bot protection sometimes answers GitHub's runners with a JavaScript challenge.
      When that happens the live tests are skipped with a warning instead of failing, because
      the site was already tested before upload.
+
+## Server rules, security and the build step
+
+- **`.htaccess`** (uploaded with the site) sets the security headers (HSTS, Content-Security-Policy
+  without `unsafe-inline`, nosniff, frame blocking, referrer and permissions policy), turns off folder
+  listings, serves `404.html` for missing pages, and sets caching: fonts, CSS and JS for a year
+  (CSS/JS links carry `?v=<commit>`), images for 30 days, pages and `quality.json` re-checked on
+  every visit.
+- **`scripts/build.mjs`** runs in CI before the tests and before the upload. It inlines `styles.css`
+  into the three pages (one request fewer before the first paint) and writes the CSS hash into the
+  CSP. Never run it on your working copy and commit the result; edit `styles.css` as usual.
+- `tests/serve.mjs` sends the same headers locally, and the suite checks that the headers are
+  present and that nothing on the pages is blocked by the CSP. After a deploy the live suite also
+  checks caching, folder listing and that `.htaccess` itself can't be downloaded.
 
 ## Layout and visual tests
 
