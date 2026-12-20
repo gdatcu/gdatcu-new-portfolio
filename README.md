@@ -23,6 +23,9 @@ og-image.jpg          1200×630 link-preview image
 robots.txt, sitemap.xml   Sitemap lists both languages with hreflang alternates
 favicon*, apple-touch-icon.png, android-chrome-*.png   Icons
 tests/site.spec.mjs       Playwright + axe-core suite
+tests/visual.spec.mjs     Screenshot comparison (references in tests/__screenshots__/visual/)
+tests/layout.spec.mjs     Layout sweep and content states (rules in tests/layout-checks.mjs)
+tests/serve.mjs           Local static server used by the tests
 tests/quality-report.mjs  Turns the results into quality.json and enforces thresholds
 playwright.config.mjs, package.json   Test tooling (never uploaded)
 .github/workflows/deploy.yml          Test-and-deploy pipeline
@@ -61,6 +64,35 @@ Every push runs [`deploy.yml`](.github/workflows/deploy.yml). Pushes that only c
      When that happens the live tests are skipped with a warning instead of failing, because
      the site was already tested before upload.
 
+## Layout and visual tests
+
+A second job, **Screenshots, layout sweep and other browsers**, runs on every push next to the
+main test job. Deploys wait for both.
+
+| Test | What it catches |
+|---|---|
+| `tests/visual.spec.mjs` | Screenshot comparison: both pages at 320, 360, 390, 768, 1024, 1280 and 1440 px, plus the open phone menu, against the approved images in `tests/__screenshots__/visual/`. Any visible change fails the build. |
+| `tests/layout.spec.mjs` | Generic layout rules (`tests/layout-checks.mjs`) at every width from 320 to 1440 px: no sideways scrolling, nothing off-screen, no text spilling out of its box, no overlapping text, tap targets of at least 24×24 px (or well spaced), no text under 12 px. Also with the menu open, with the pipeline results missing or very long, with all text ~40% longer (pseudo-localization), at 200%/400% zoom (WCAG 1.4.10) and with user text spacing (WCAG 1.4.12). Runs in Chromium, Firefox and WebKit. |
+| `site.spec.mjs` in Firefox and iPhone WebKit | The full functional suite in the other two browser engines. |
+
+The job runs on a pinned runner image (`ubuntu-24.04`) with a pinned Playwright version
+(`1.66.1`), so screenshots render the same on every run.
+
+### Changing the design on purpose
+
+Put `[update-snapshots]` in the commit message. The pipeline then accepts the new look, saves
+the new reference images and commits them back to the branch (`test: reference screenshots for
+… [skip ci]`). Check the changed images in that commit before merging.
+
+### Styles are mobile-first
+
+`styles.css` starts with the phone layout. Larger screens only add rules inside
+`@media (min-width: 481px | 721px | 1041px)`. Never use `max-width` queries for layout: a
+desktop rule written later in the file must not be able to override the phone layout.
+
+Run locally: `npm run test:browsers` and `npm run test:visual` (reference images are made on
+Linux in CI, so local screenshot runs on Windows or macOS will differ slightly).
+
 ## Setup (already done)
 
 Repository → Settings → Secrets and variables → Actions:
@@ -76,8 +108,8 @@ Repository → Settings → Secrets and variables → Actions:
 
 ```bash
 npm install
-npx playwright install chromium
-npx playwright test          # starts python3 -m http.server on 127.0.0.1:8080 automatically
+npx playwright install chromium firefox webkit
+npm test                     # starts tests/serve.mjs on 127.0.0.1:8080 automatically
 npm run test:live            # same suite against https://georgedatcu.com
 ```
 

@@ -4,13 +4,16 @@
   "type": "module",
   "description": "georgedatcu.com: static site plus the tests that gate every deploy",
   "scripts": {
-    "serve": "python3 -m http.server 8080 --bind 127.0.0.1",
-    "test": "playwright test",
-    "test:live": "BASE_URL=https://georgedatcu.com LIVE=1 playwright test"
+    "serve": "node tests/serve.mjs",
+    "test": "playwright test --project=desktop --project=mobile",
+    "test:browsers": "playwright test --project=firefox --project=iphone-webkit --project=layout-chromium --project=layout-firefox --project=layout-webkit",
+    "test:visual": "playwright test --project=visual",
+    "test:visual:update": "playwright test --project=visual --update-snapshots",
+    "test:live": "BASE_URL=https://georgedatcu.com LIVE=1 playwright test --project=desktop --project=mobile"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
-    "@playwright/test": "^1.49.0",
+    "@playwright/test": "1.66.1",
     "lighthouse": "^12.0.0"
   }
 }
