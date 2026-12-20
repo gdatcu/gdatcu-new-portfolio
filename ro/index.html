@@ -224,6 +224,64 @@
       </div>
     </section>
 
+    <!-- CASE STUDIES -->
+    <section class="section wrap" id="cases" aria-labelledby="cases-title">
+      <div class="section-head">
+        <p class="label mono">Studii de caz</p>
+        <h2 id="cases-title">Patru proiecte: problema, ce am făcut și ce s-a schimbat.</h2>
+      </div>
+      <div class="cases">
+        <article class="case">
+          <div class="case-head">
+            <p class="meta mono">ERP · companie de produs cu clienți în toată lumea</p>
+            <h3>Testare automată pentru integrarea cu un modul extern de taxe</h3>
+            <p class="case-result mono">~1 săptămână, 2 testeri → ~1 h 10 min</p>
+          </div>
+          <dl>
+            <div><dt class="mono">Situația</dt><dd>Calculul taxelor în ERP se face printr-un modul extern, apelat prin API. Testarea de integrare și E2E pentru fluxurile care foloseau acel modul era manuală și dura aproximativ o săptămână pentru doi testeri.</dd></div>
+            <div><dt class="mono">Ce am făcut</dt><dd>Am automatizat fluxurile cap-coadă care trec prin modulul de taxe, pe toate interfețele produsului: aplicația desktop cu QF-Test, aplicația web cu Cypress și TypeScript, iar mobile cu Robotium și Kotlin.</dd></div>
+            <div><dt class="mono">Rezultatul</dt><dd>Aceleași fluxuri rulează acum în aproximativ 1 oră și 10 minute. Testele sunt întreținute în continuare de echipă.</dd></div>
+          </dl>
+        </article>
+        <article class="case">
+          <div class="case-head">
+            <p class="meta mono">Bancar · bancă europeană, cloud Salesforce</p>
+            <h3>Prima aplicație a unei bănci în Salesforce</h3>
+            <p class="case-result mono">Câteva sute de teste UI, acum stabile</p>
+          </div>
+          <dl>
+            <div><dt class="mono">Situația</dt><dd>Banca își construia prima aplicație în Salesforce, pentru prețuri de schimb valutar în mai multe monede. Elementele interfeței se schimbau des (elemente dinamice, iframe-uri), locatorii nu rezistau de la o versiune la alta, iar întreținerea testelor automate devenise practic imposibilă.</dd></div>
+            <div><dt class="mono">Ce am făcut</dt><dd>Am testat aplicația de la început și am integrat TestZeus, care identifică elementele prin metode alternative și de rezervă, așa că testele nu mai depind de un singur locator.</dd></div>
+            <div><dt class="mono">Rezultatul</dt><dd>Suita avea câteva sute de teste de UI și pica o dată la câteva zile. După stabilizare, mai pică doar sporadic câte un test.</dd></div>
+          </dl>
+        </article>
+        <article class="case">
+          <div class="case-head">
+            <p class="meta mono">Acest site · georgedatcu.com</p>
+            <h3>Un site personal publicat ca un produs</h3>
+            <p class="case-result mono">Testat înainte de fiecare upload</p>
+          </div>
+          <dl>
+            <div><dt class="mono">Situația</dt><dd>Un site static (HTML, CSS, JavaScript), urcat manual pe hosting, fără nicio verificare înainte sau după publicare.</dd></div>
+            <div><dt class="mono">Ce am făcut</dt><dd>Un pipeline în GitHub Actions rulează teste Playwright pe Chromium desktop și mobil, o scanare de accesibilitate axe-core (WCAG 2.1 AA) și Lighthouse, pe ambele versiuni de limbă. Fișierele ajung pe server prin FTPS doar dacă trec toate, apoi aceleași teste rulează pe site-ul live.</dd></div>
+            <div><dt class="mono">Rezultatul</dt><dd>Fiecare modificare e testată înainte să ajungă la vizitatori, iar rezultatele măsurate sunt publicate mai jos. Încă de la început, o verificare a arătat că fișierele fuseseră urcate într-un folder pe care site-ul nu îl servește, deși upload-ul raportase succes.</dd></div>
+          </dl>
+        </article>
+        <article class="case">
+          <div class="case-head">
+            <p class="meta mono">Training · aplicații de exersare</p>
+            <h3>Aplicații construite ca să fie testate</h3>
+            <p class="case-result mono">~200 de cursanți</p>
+          </div>
+          <dl>
+            <div><dt class="mono">Situația</dt><dd>La cursuri, exercițiile pe site-uri publice de demo au limite: se schimbă fără anunț, nu au API documentat și nu pot fi folosite pentru teste de performanță sau securitate.</dd></div>
+            <div><dt class="mono">Ce am făcut</dt><dd>Am construit cinci aplicații proprii, fiecare pentru un alt tip de testare. hapifyMe e folosită pentru automatizare UI și API, CI/CD, BDD și teste de încărcare. Testaurant are Shadow DOM, iframe-uri, elemente care se încarcă lent și o specificație OpenAPI 3.0. hapiflix, hapibeats și hapible acoperă stări media, plăți și acces pe roluri.</dd></div>
+            <div><dt class="mono">Rezultatul</dt><dd>Temele de la cursurile de automatizare sunt construite pe ele: teste REST Assured și Postman pe fluxul de utilizator din hapifyMe, scenarii BDD cu Cucumber și Selenide, pipeline-uri CI/CD cu GitHub Actions sau Jenkins. Până acum le-au folosit aproximativ 200 de cursanți.</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
     <!-- TESTED ON EVERY DEPLOY -->
     <section class="section wrap" id="tested" aria-labelledby="tested-title">
       <div class="tested-grid">
