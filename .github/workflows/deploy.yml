@@ -63,7 +63,7 @@ jobs:
       - name: Playwright and axe-core (desktop + mobile)
         env:
           BASE_URL: http://127.0.0.1:8080
-        run: npx playwright test
+        run: npx playwright test --project=desktop --project=mobile
 
       - name: Lighthouse (3 mobile runs, 1 desktop run, 1 run of the Romanian page)
         run: |
@@ -105,9 +105,92 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  browsers:
+    name: Screenshots, layout sweep and other browsers
+    # Pinned runner image + pinned Playwright version, so screenshots render identically on every run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write   # to save new reference screenshots back to the branch when asked to
+    env:
+      BASE_URL: http://127.0.0.1:8080
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install test tools
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium, Firefox and WebKit
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Serve the site locally
+        run: |
+          nohup node tests/serve.mjs > /tmp/server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:8080/ && exit 0
+            sleep 0.5
+          done
+          echo "::error::The local web server did not start"; cat /tmp/server.log; exit 1
+
+      - name: Decide whether to save new reference screenshots
+        id: snap
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          if [ ! -d tests/__screenshots__/visual ]; then
+            echo "update=true" >> "$GITHUB_OUTPUT"; echo "No reference screenshots yet: creating them from this commit."
+          elif printf '%s' "$MSG" | grep -q '\[update-snapshots\]'; then
+            echo "update=true" >> "$GITHUB_OUTPUT"; echo "Commit asks for [update-snapshots]: accepting the new look."
+          else
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Screenshot comparison (7 widths x 2 languages, plus the open menu)
+        run: |
+          if [ "${{ steps.snap.outputs.update }}" = "true" ]; then
+            npx playwright test --project=visual --update-snapshots
+          else
+            npx playwright test --project=visual
+          fi
+
+      - name: Layout sweep 320-1440 px and content states (Chromium, Firefox, WebKit)
+        if: success() || failure()
+        run: npx playwright test --project=layout-chromium --project=layout-firefox --project=layout-webkit
+
+      - name: Site suite in Firefox and iPhone WebKit
+        if: success() || failure()
+        run: npx playwright test --project=firefox --project=iphone-webkit
+
+      - name: Save new reference screenshots to the branch
+        if: always() && steps.snap.outputs.update == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/__screenshots__
+          if git diff --cached --quiet; then echo "Reference screenshots unchanged."; exit 0; fi
+          git commit -m "test: reference screenshots for ${GITHUB_SHA::7} [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Keep the reports and screenshot diffs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-reports
+          path: |
+            reports/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
   deploy:
     name: Upload site over FTPS
-    needs: test
+    needs: [test, browsers]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
@@ -227,7 +310,7 @@ jobs:
           BASE_URL: ${{ env.SITE_URL }}
           LIVE: "1"
           EXPECTED_SHA: ${{ github.sha }}
-        run: npx playwright test
+        run: npx playwright test --project=desktop --project=mobile
 
       - name: Keep the live test reports
         if: always() && steps.probe.outputs.blocked != 'true'
