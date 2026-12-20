@@ -336,6 +336,57 @@ test.describe('without JavaScript', () => {
   });
 });
 
+test.describe('security', () => {
+  test('sends the security headers', async ({ page }) => {
+    const res = await page.goto('/');
+    const h = res.headers();
+    expect(h['x-content-type-options']).toBe('nosniff');
+    expect(h['x-frame-options']).toBe('DENY');
+    expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
+    expect(h['permissions-policy']).toContain('camera=()');
+    const csp = h['content-security-policy'] || '';
+    for (const rule of ["default-src 'self'", "script-src 'self'", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'"]) {
+      expect(csp, 'Content-Security-Policy').toContain(rule);
+    }
+    expect(csp).not.toContain('unsafe-inline');
+    if (LIVE) expect(h['strict-transport-security']).toMatch(/max-age=\d{8,}/);
+  });
+
+  test('nothing on the pages is blocked by the security policy', async ({ page, isMobile }) => {
+    await page.addInitScript(() => {
+      window.__csp = [];
+      document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+    });
+    for (const path of ['/', '/ro/', '/this-page-does-not-exist']) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      if (isMobile && path !== '/this-page-does-not-exist') {
+        await page.locator('#menuBtn').click();
+        await expect(page.locator('#siteNav')).toBeVisible();
+      }
+      expect(await page.evaluate(() => window.__csp), path).toEqual([]);
+    }
+  });
+
+  test('pages are styled even though the stylesheet is inlined', async ({ page }) => {
+    for (const path of ['/', '/ro/', '/this-page-does-not-exist']) {
+      await page.goto(path);
+      expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily), path).toContain('Archivo');
+    }
+  });
+
+  test('caches fonts for a year, re-checks pages, and lists no folders', async ({ page }) => {
+    test.skip(!LIVE, 'These are server rules from .htaccess, checked on the live site');
+    const font = await page.request.get('/fonts/archivo-latin-400.woff2');
+    expect(font.headers()['cache-control']).toContain('immutable');
+    const html = await page.request.get('/');
+    expect(html.headers()['cache-control']).toBe('no-cache');
+    const folder = await page.request.get('/fonts/');
+    expect(folder.status()).toBe(403);
+    const ht = await page.request.get('/.htaccess');
+    expect(ht.status()).toBe(403);
+  });
+});
+
 test.describe('site files', () => {
   test('missing pages return 404, and the 404 page links home', async ({ page }) => {
     await page.goto('/');
