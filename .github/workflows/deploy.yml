@@ -129,6 +129,11 @@ jobs:
       - name: Install Chromium, Firefox and WebKit
         run: npx playwright install --with-deps chromium firefox webkit
 
+      - name: Stamp the build (same placeholder files as the test job)
+        run: |
+          echo "$GITHUB_SHA" > version.txt
+          echo '{"status":"pending"}' > quality.json
+
       - name: Serve the site locally
         run: |
           nohup node tests/serve.mjs > /tmp/server.log 2>&1 &
