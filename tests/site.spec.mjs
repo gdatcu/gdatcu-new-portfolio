@@ -416,7 +416,7 @@ test.describe('writing', () => {
       if (lang === 'ro') {
         await expect(linkedin).toHaveAttribute('hreflang', 'en');
         await expect(linkedin).toHaveAttribute('lang', 'en');
-        await expect(items.filter({ has: linkedin }).locator('.art-meta')).toContainText('în engleză');
+        await expect(items.filter({ has: page.locator('a[href*="linkedin.com"]') }).locator('.art-meta')).toContainText('în engleză');
       }
       await expect(page.locator('#writing .writing-more a')).toHaveText(more);
       await expect(page.locator('#writing .writing-more a')).toHaveAttribute('href', `https://qualiadept.eu/${lang}/articles/`);
