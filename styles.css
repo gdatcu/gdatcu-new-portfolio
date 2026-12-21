@@ -188,7 +188,10 @@ html[lang="ro"] .section h2, html[lang="ro"] .academy h2 { font-size: clamp(1.75
 }
 .row > * { min-width: 0; }
 .row h3 { grid-column: 1 / -1; font-size: clamp(1.3rem, 1.9vw, 1.65rem); letter-spacing: -0.02em; line-height: 1.15; }
-.row p { grid-column: 1 / -1; color: #333; }
+.row .row-text { grid-column: 1 / -1; color: #333; }
+.row-text p + p { margin-top: 16px; }
+.row .how, .row .example { font-size: 15px; line-height: 1.6; }
+.row .how strong { font-weight: 600; color: var(--page-ink); }
 .row .ticks { grid-column: 1 / -1; }
 .ticks { list-style: none; margin: 0; padding: 0; font-size: 15px; }
 .ticks li { padding: 7px 0 7px 26px; position: relative; border-top: 1px solid var(--page-rule); }
@@ -210,10 +213,10 @@ html[lang="ro"] .section h2, html[lang="ro"] .academy h2 { font-size: clamp(1.75
 .feature p { max-width: 52ch; color: #333; }
 .stack { font-size: 13px; color: var(--page-muted) !important; margin-top: 18px; }
 .links { display: flex; gap: 24px; margin-top: 20px; font-weight: 500; }
-.links a, .row-links a, .contact-links a, .academy-note a {
+.links a, .row-links a, .contact-links a, .academy-note a, .row-text a {
   text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px;
 }
-.links a:hover, .row-links a:hover, .contact-links a:hover, .academy-note a:hover { text-decoration-thickness: 2px; }
+.links a:hover, .row-links a:hover, .contact-links a:hover, .academy-note a:hover, .row-text a:hover { text-decoration-thickness: 2px; }
 
 /* Practice apps: stacked rows on phones, a table from 721px */
 .table-scroll { position: relative; } /* keeps absolutely positioned screen-reader labels inside the scroll box */
@@ -364,7 +367,7 @@ html[lang="ro"] .contact h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); }
   .tests { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tests li:nth-last-child(2) { border-bottom: 0; }
 
-  .row p { grid-column: 1 / span 6; }
+  .row .row-text { grid-column: 1 / span 6; }
   .row .ticks { grid-column: 7 / span 6; }
 
   .featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -407,7 +410,7 @@ html[lang="ro"] .contact h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); }
   .hero-photo { grid-column: 9 / span 4; }
 
   .row h3 { grid-column: 1 / span 4; }
-  .row p { grid-column: 5 / span 4; }
+  .row .row-text { grid-column: 5 / span 4; }
   .row .ticks { grid-column: 9 / span 4; }
 
   .case-head { grid-column: 1 / span 4; }
