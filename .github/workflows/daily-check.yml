@@ -49,11 +49,11 @@ jobs:
 
       - name: Checkout
         if: steps.probe.outputs.blocked != 'true'
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
         if: steps.probe.outputs.blocked != 'true'
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -74,7 +74,7 @@ jobs:
 
       - name: Keep the test reports
         if: always() && steps.probe.outputs.blocked != 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: daily-check-reports
           path: |

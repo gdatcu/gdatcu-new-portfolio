@@ -27,10 +27,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -97,7 +97,7 @@ jobs:
         run: node tests/quality-report.mjs
 
       - name: Keep quality.json for the deploy
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: quality
           path: quality.json
@@ -105,7 +105,7 @@ jobs:
 
       - name: Keep the test reports
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: test-reports
           path: |
@@ -125,10 +125,10 @@ jobs:
       BASE_URL: http://127.0.0.1:8080
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -196,7 +196,7 @@ jobs:
 
       - name: Keep the reports and screenshot diffs
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: browser-test-reports
           path: |
@@ -215,7 +215,7 @@ jobs:
       url: https://georgedatcu.com
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Check that the deploy secrets are set
         env:
@@ -239,7 +239,7 @@ jobs:
           done
 
       - name: Get the quality report from the test job
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: quality
           path: .
@@ -309,11 +309,11 @@ jobs:
 
       - name: Checkout
         if: steps.probe.outputs.blocked != 'true'
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
         if: steps.probe.outputs.blocked != 'true'
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -335,7 +335,7 @@ jobs:
 
       - name: Keep the live test reports
         if: always() && steps.probe.outputs.blocked != 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: live-test-reports
           path: |
