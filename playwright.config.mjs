@@ -19,12 +19,12 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixels: 100, threshold: 0.2, animations: 'disabled' } },
   projects: [
-    // Functional, SEO and accessibility suite (also run against the live site)
-    { name: 'desktop', testMatch: 'site.spec.mjs', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', testMatch: 'site.spec.mjs', use: { ...devices['Pixel 7'] } },
+    // Functional, SEO, accessibility and keyboard suite (also run against the live site)
+    { name: 'desktop', testMatch: /(site|keyboard)\.spec\.mjs/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile', testMatch: /(site|keyboard)\.spec\.mjs/, use: { ...devices['Pixel 7'] } },
     // The same suite in the other browser engines
-    { name: 'firefox', testMatch: 'site.spec.mjs', use: { ...devices['Desktop Firefox'] } },
-    { name: 'iphone-webkit', testMatch: 'site.spec.mjs', use: { ...devices['iPhone 13'] } },
+    { name: 'firefox', testMatch: /(site|keyboard)\.spec\.mjs/, use: { ...devices['Desktop Firefox'] } },
+    { name: 'iphone-webkit', testMatch: /(site|keyboard)\.spec\.mjs/, use: { ...devices['iPhone 13'] } },
     // Generic layout rules at every width and in unusual content states, in all three engines
     { name: 'layout-chromium', testMatch: 'layout.spec.mjs', use: { ...devices['Desktop Chrome'], bypassCSP: true } },
     { name: 'layout-firefox', testMatch: 'layout.spec.mjs', use: { ...devices['Desktop Firefox'], bypassCSP: true } },

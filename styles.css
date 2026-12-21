@@ -36,7 +36,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; } /* keeps focused elements and anchor targets clear of the sticky header */
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 body {
@@ -109,7 +109,7 @@ p { margin: 0; }
 .hero-text { grid-column: 1 / -1; min-width: 0; }
 .kicker { font-size: 13px; color: var(--page-muted); margin-bottom: 24px; display: flex; flex-wrap: wrap; column-gap: 0.9em; row-gap: 4px; }
 .kicker span { white-space: nowrap; }
-.kicker span + span::before { content: "·"; margin-right: 0.9em; }
+.kicker span + span::before { content: "·"; content: "·" / ""; margin-right: 0.9em; }
 .hero h1 {
   font-size: clamp(2.5rem, 5.2vw, 5rem);
   line-height: 1.0; letter-spacing: -0.038em;
@@ -194,7 +194,7 @@ html[lang="ro"] .section h2, html[lang="ro"] .academy h2 { font-size: clamp(1.75
 .ticks li { padding: 7px 0 7px 26px; position: relative; border-top: 1px solid var(--page-rule); }
 .ticks li:first-child { border-top: 0; padding-top: 0; }
 .ticks li::before {
-  content: "✓"; position: absolute; left: 0; top: 7px;
+  content: "✓"; content: "✓" / ""; /* shown, but not read out by screen readers */ position: absolute; left: 0; top: 7px;
   font-family: var(--page-mono); font-size: 13px; color: var(--page-muted);
 }
 .ticks li:first-child::before { top: 0; }

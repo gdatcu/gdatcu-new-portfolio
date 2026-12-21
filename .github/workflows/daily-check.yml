@@ -1,0 +1,84 @@
+name: Daily live check
+
+# Every morning: is the site up, is the HTTPS certificate far from expiring, and does the live
+# site still pass the functional, security and keyboard tests? GitHub emails the repository
+# owner when a scheduled run fails.
+on:
+  schedule:
+    - cron: "17 5 * * *"   # 05:17 UTC = 07:17 in Bucharest in winter, 08:17 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://georgedatcu.com
+  HOST: georgedatcu.com
+  UA: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 daily-check"
+
+jobs:
+  check:
+    name: Live site, certificate and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: HTTPS certificate is valid for at least 14 more days
+        run: |
+          end=$(echo | openssl s_client -servername "$HOST" -connect "$HOST:443" 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+          if [ -z "$end" ]; then echo "::error::Could not read the HTTPS certificate of $HOST"; exit 1; fi
+          days=$(( ( $(date -d "$end" +%s) - $(date +%s) ) / 86400 ))
+          echo "Certificate valid until $end ($days days left)"
+          echo "- HTTPS certificate: valid until $end ($days days left)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$days" -lt 14 ]; then echo "::error::The HTTPS certificate expires in $days days (renewal in cPanel: SSL/TLS Status)"; exit 1; fi
+
+      - name: The site answers
+        id: probe
+        run: |
+          code=$(curl -sS -o /tmp/body -w '%{http_code}' --max-time 30 -A "$UA" "$SITE_URL/version.txt?nc=$RANDOM") || { echo "::error::$SITE_URL did not answer"; exit 1; }
+          if [ "$code" != "200" ]; then echo "::error::$SITE_URL/version.txt returned HTTP $code"; exit 1; fi
+          if grep -q wsidchk /tmp/body; then
+            echo "blocked=true" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Live tests skipped::The host's bot protection served a challenge page to the runner, so only the certificate and the answer were checked today."
+            echo "- Live tests: skipped (host bot protection)" >> "$GITHUB_STEP_SUMMARY"
+          elif grep -Eq '^[0-9a-f]{40}$' /tmp/body; then
+            echo "blocked=false" >> "$GITHUB_OUTPUT"
+            echo "- Deployed commit: $(cut -c1-7 /tmp/body)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::version.txt does not contain a commit id: $(head -c 80 /tmp/body)"; exit 1
+          fi
+
+      - name: Checkout
+        if: steps.probe.outputs.blocked != 'true'
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        if: steps.probe.outputs.blocked != 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install test tools
+        if: steps.probe.outputs.blocked != 'true'
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium for Playwright
+        if: steps.probe.outputs.blocked != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Functional, security and keyboard tests against the live site
+        if: steps.probe.outputs.blocked != 'true'
+        env:
+          BASE_URL: ${{ env.SITE_URL }}
+          LIVE: "1"
+        run: npx playwright test --project=desktop --project=mobile
+
+      - name: Keep the test reports
+        if: always() && steps.probe.outputs.blocked != 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: daily-check-reports
+          path: |
+            reports/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore

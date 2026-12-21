@@ -25,6 +25,7 @@ favicon*, apple-touch-icon.png, android-chrome-*.png   Icons
 tests/site.spec.mjs       Playwright + axe-core suite
 tests/visual.spec.mjs     Screenshot comparison (references in tests/__screenshots__/visual/)
 tests/layout.spec.mjs     Layout sweep and content states (rules in tests/layout-checks.mjs)
+tests/keyboard.spec.mjs   Keyboard navigation and screen-reader structure
 tests/serve.mjs           Local static server used by the tests (applies the .htaccess headers)
 scripts/build.mjs         CI build step: inline CSS + CSP hash
 .htaccess                 Server rules: security headers, caching, 404, no folder listing
@@ -79,6 +80,24 @@ Every push runs [`deploy.yml`](.github/workflows/deploy.yml). Pushes that only c
 - `tests/serve.mjs` sends the same headers locally, and the suite checks that the headers are
   present and that nothing on the pages is blocked by the CSP. After a deploy the live suite also
   checks caching, folder listing and that `.htaccess` itself can't be downloaded.
+
+## Keyboard, screen readers, daily check and updates
+
+- **`tests/keyboard.spec.mjs`** runs with the site suite (desktop, phone, Firefox; WebKit skips the
+  Tab tests because it only tabs to links when a macOS setting is on). It checks that the first Tab
+  shows the skip link and jumps to the content, that Tab and Shift+Tab reach every link and button in
+  reading order with a visible focus ring and never under the sticky header, that the phone menu opens
+  with Enter, moves focus into the menu and closes with Escape, and that screen readers get one
+  banner/main/footer, a named navigation, a heading outline without skipped levels, and a name for
+  every link, button and image.
+- **`.github/workflows/daily-check.yml`** runs every morning (05:17 UTC) and on demand: HTTPS
+  certificate valid for at least 14 more days, the site answers with a commit id, and the site suite
+  passes against the live site. GitHub emails the owner when it fails. GitHub pauses scheduled
+  workflows after 60 days without commits; re-enable it on the Actions tab if that happens.
+- **`.github/dependabot.yml`** proposes monthly updates for the GitHub Actions and the test tools.
+  A Playwright update can change font rendering slightly: if only the screenshot comparison fails,
+  check the diff images in the run's artifacts, and if the look is fine, push an empty commit with
+  `[update-snapshots]` to the Dependabot branch before merging.
 
 ## Layout and visual tests
 
