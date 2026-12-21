@@ -51,9 +51,12 @@ jobs:
           sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"(/?)script\.js\"#src=\"\1script.js?v=$v\"#" index.html 404.html ro/index.html
           grep -c "?v=$v" index.html 404.html ro/index.html
 
+      - name: Build (inline the CSS, put its hash in the security policy)
+        run: node scripts/build.mjs
+
       - name: Serve the site locally
         run: |
-          nohup python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/server.log 2>&1 &
+          nohup node tests/serve.mjs > /tmp/server.log 2>&1 &
           for i in $(seq 1 30); do
             curl -fsS -o /dev/null http://127.0.0.1:8080/ && exit 0
             sleep 0.5
@@ -133,6 +136,9 @@ jobs:
         run: |
           echo "$GITHUB_SHA" > version.txt
           echo '{"status":"pending"}' > quality.json
+
+      - name: Build (inline the CSS, put its hash in the security policy)
+        run: node scripts/build.mjs
 
       - name: Serve the site locally
         run: |
@@ -222,7 +228,7 @@ jobs:
 
       - name: Check that the required files exist
         run: |
-          for f in index.html ro/index.html styles.css script.js portrait.jpg portrait-480.jpg og-image.jpg favicon.ico 404.html robots.txt sitemap.xml fonts/archivo-latin-400.woff2; do
+          for f in .htaccess index.html ro/index.html styles.css script.js portrait.jpg portrait-480.jpg portrait-480.webp portrait-640.webp portrait-960.webp og-image.jpg favicon.ico 404.html robots.txt sitemap.xml fonts/archivo-latin-400.woff2; do
             test -f "$f" || { echo "::error::$f is missing from the repo"; exit 1; }
           done
 
@@ -240,6 +246,9 @@ jobs:
           v="${GITHUB_SHA::8}"
           sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"(/?)script\.js\"#src=\"\1script.js?v=$v\"#" index.html 404.html ro/index.html
           grep -c "?v=$v" index.html 404.html ro/index.html
+
+      - name: Build (inline the CSS, put its hash in the security policy)
+        run: node scripts/build.mjs
 
       - name: Upload changed files to Hostico
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -260,6 +269,7 @@ jobs:
             **/.github/**
             **/node_modules/**
             **/tests/**
+            **/scripts/**
             **/reports/**
             **/test-results/**
             README.md

@@ -26,11 +26,11 @@ export default defineConfig({
     { name: 'firefox', testMatch: 'site.spec.mjs', use: { ...devices['Desktop Firefox'] } },
     { name: 'iphone-webkit', testMatch: 'site.spec.mjs', use: { ...devices['iPhone 13'] } },
     // Generic layout rules at every width and in unusual content states, in all three engines
-    { name: 'layout-chromium', testMatch: 'layout.spec.mjs', use: { ...devices['Desktop Chrome'] } },
-    { name: 'layout-firefox', testMatch: 'layout.spec.mjs', use: { ...devices['Desktop Firefox'] } },
-    { name: 'layout-webkit', testMatch: 'layout.spec.mjs', use: { ...devices['Desktop Safari'] } },
+    { name: 'layout-chromium', testMatch: 'layout.spec.mjs', use: { ...devices['Desktop Chrome'], bypassCSP: true } },
+    { name: 'layout-firefox', testMatch: 'layout.spec.mjs', use: { ...devices['Desktop Firefox'], bypassCSP: true } },
+    { name: 'layout-webkit', testMatch: 'layout.spec.mjs', use: { ...devices['Desktop Safari'], bypassCSP: true } },
     // Screenshot comparison against the approved reference images
-    { name: 'visual', testMatch: 'visual.spec.mjs', use: { ...devices['Desktop Chrome'], deviceScaleFactor: 1 } },
+    { name: 'visual', testMatch: 'visual.spec.mjs', use: { ...devices['Desktop Chrome'], deviceScaleFactor: 1, bypassCSP: true } },
   ],
   webServer: process.env.BASE_URL
     ? undefined
