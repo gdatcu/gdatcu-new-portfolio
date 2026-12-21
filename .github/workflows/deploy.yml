@@ -70,22 +70,28 @@ jobs:
 
       - name: Lighthouse (3 mobile runs, 1 desktop run, 1 run of the Romanian page)
         run: |
-          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || node -e "console.log(require('playwright-core').chromium.executablePath())")"
+          # Pinned Chromium from the Playwright install (the runner's own Chrome changes between images)
+          export CHROME_PATH="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
           echo "Using Chrome at $CHROME_PATH"
-          for i in 1 2 3; do
-            npx lighthouse http://127.0.0.1:8080/ --quiet --output=json \
-              --output-path=reports/lighthouse-mobile-$i.json \
-              --only-categories=performance,accessibility,best-practices,seo --skip-audits=canonical \
-              --chrome-flags="--headless=new --no-sandbox"
-          done
-          npx lighthouse http://127.0.0.1:8080/ --quiet --output=json --preset=desktop \
-            --output-path=reports/lighthouse-desktop.json \
-            --only-categories=performance,accessibility,best-practices,seo --skip-audits=canonical \
-            --chrome-flags="--headless=new --no-sandbox"
-          npx lighthouse http://127.0.0.1:8080/ro/ --quiet --output=json \
-            --output-path=reports/lighthouse-ro-mobile.json \
-            --only-categories=performance,accessibility,best-practices,seo --skip-audits=canonical \
-            --chrome-flags="--headless=new --no-sandbox"
+          # Re-measure only when Lighthouse itself crashes (e.g. NO_NAVSTART) and writes no report.
+          # Low scores are not retried: they fail the quality step below.
+          lh() {
+            out="$1"; shift
+            for attempt in 1 2 3; do
+              rm -f "$out"
+              if npx lighthouse "$@" --quiet --output=json --output-path="$out" \
+                   --only-categories=performance,accessibility,best-practices,seo --skip-audits=canonical \
+                   --chrome-flags="--headless=new --no-sandbox" && [ -s "$out" ]; then
+                return 0
+              fi
+              echo "::warning::Lighthouse crashed for $out (attempt $attempt), measuring again"
+              sleep 3
+            done
+            echo "::error::Lighthouse failed 3 times for $out"; return 1
+          }
+          for i in 1 2 3; do lh reports/lighthouse-mobile-$i.json http://127.0.0.1:8080/; done
+          lh reports/lighthouse-desktop.json http://127.0.0.1:8080/ --preset=desktop
+          lh reports/lighthouse-ro-mobile.json http://127.0.0.1:8080/ro/
 
       - name: Quality report and thresholds
         run: node tests/quality-report.mjs
