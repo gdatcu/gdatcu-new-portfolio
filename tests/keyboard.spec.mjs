@@ -17,7 +17,7 @@ function focusState() {
   const r = e.getBoundingClientRect();
   const s = getComputedStyle(e);
   const header = document.querySelector('.site-header').getBoundingClientRect();
-  const text = (e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  const text = (e.getAttribute('aria-label') || e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 40);
   return {
     kb: e.dataset.kb ?? null,
     label: `${e.tagName.toLowerCase()} "${text}"`,
@@ -64,7 +64,8 @@ for (const p of PAGES) {
       await page.goto(p.path, { waitUntil: 'networkidle' });
       const total = await page.evaluate(() => {
         const visible = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]');
-        const items = [...document.querySelectorAll('a[href], button')].filter(visible);
+        // Links, buttons, and focusable regions (the apps table can scroll sideways, so it is a labelled tab stop)
+        const items = [...document.querySelectorAll('a[href], button, [tabindex="0"]')].filter(visible);
         items.forEach((e, i) => { e.dataset.kb = String(i); });
         return items.length;
       });
@@ -130,8 +131,8 @@ for (const p of PAGES) {
       expect(jumps, 'heading levels should not skip').toEqual([]);
 
       const tree = await page.locator('body').ariaSnapshot();
-      const unnamed = tree.split('\n').filter((l) => /^\s*- (link|button|img)(\s*:|\s*$|\s+\[)/.test(l));
-      expect(unnamed, 'links, buttons and images without an accessible name').toEqual([]);
+      const unnamed = tree.split('\n').filter((l) => /^\s*- (link|button|img|region)(\s*:|\s*$|\s+\[)/.test(l));
+      expect(unnamed, 'links, buttons, images and regions without an accessible name').toEqual([]);
       // The tick marks in the track record are decoration and must not be read out
       expect(tree).not.toContain('✓');
     });
