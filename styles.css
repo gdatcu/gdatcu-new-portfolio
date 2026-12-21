@@ -334,6 +334,8 @@ html[lang="ro"] .contact h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); }
 }
 .copy-email:hover { background: var(--page-soft); }
 .copy-status { font-size: 13px; color: var(--page-muted); }
+.book-row { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.book-note { font-size: 14px; color: var(--page-muted); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 36px; font-weight: 500; }
 
 /* ---------- Footer ---------- */
