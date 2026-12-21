@@ -110,6 +110,28 @@ test.describe('home page', () => {
     expect(broken, 'external links that do not open a working page').toEqual([]);
   });
 
+  test('the copy button copies the email address', async ({ page, context, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Playwright can grant clipboard access only in Chromium');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    for (const [path, done] of [['/', 'Copied'], ['/ro/', 'Adresă copiată']]) {
+      await page.goto(path);
+      const button = page.locator('.copy-email');
+      await expect(button).toBeVisible();
+      await button.click();
+      await expect(page.locator('.copy-status')).toHaveText(done);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('me@georgedatcu.com');
+    }
+  });
+
+  test('the visit counter never runs in automated browsers', async ({ page }) => {
+    const counted = [];
+    page.on('request', (r) => { if (r.url().includes('/stats/')) counted.push(r.url()); });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.locator('.copy-email').click();
+    await page.goto('/ro/', { waitUntil: 'networkidle' });
+    expect(counted, 'tests and Lighthouse must not inflate the visit numbers').toEqual([]);
+  });
+
   test('loads the portrait', async ({ page }) => {
     await page.goto('/');
     const img = page.locator('.hero-photo img');
