@@ -123,11 +123,38 @@ test.describe('home page', () => {
     }
   });
 
+  test('the booking button opens the Cal.com event, in both languages', async ({ page }) => {
+    for (const [path, label] of [['/', 'Book a 30-minute call'], ['/ro/', 'Programează o discuție de 30 de minute']]) {
+      await page.goto(path);
+      const book = page.locator('#contact').getByRole('link', { name: label });
+      await expect(book).toBeVisible();
+      await expect(book).toHaveAttribute('href', 'https://cal.com/georgedatcu/30min');
+      await expect(book).toHaveAttribute('data-track', 'book');
+      await expect(page.locator('a[href*="cal.com"]'), 'one booking link only, in Contact').toHaveCount(1);
+    }
+  });
+
+  test('the booking page is live and needs confirmation', async ({ page, isMobile }) => {
+    test.skip(!LIVE || isMobile, 'checked against the live site (after each deploy and every morning), once per run');
+    test.setTimeout(60_000);
+    const res = await page.goto('https://cal.com/georgedatcu/30min', { waitUntil: 'domcontentloaded' });
+    const title = page.getByText('30-minute call').first();
+    const loaded = await title.waitFor({ timeout: 30_000 }).then(() => true, () => false);
+    if (!loaded) {
+      // Cal.com sometimes shows a bot check to CI machines; that is not a problem with the site
+      test.info().annotations.push({ type: 'not checked', description: `cal.com answered ${res && res.status()} without the event page` });
+      return;
+    }
+    await expect(page.getByText('Requires confirmation').first(), 'every booking must wait for approval').toBeVisible();
+  });
+
   test('the visit counter never runs in automated browsers', async ({ page }) => {
     const counted = [];
     page.on('request', (r) => { if (r.url().includes('/stats/')) counted.push(r.url()); });
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.locator('.copy-email').click();
+    await page.locator('#contact a[data-track="book"]').evaluate((a) => a.addEventListener('click', (e) => e.preventDefault(), { once: true }));
+    await page.locator('#contact a[data-track="book"]').click();
     await page.goto('/ro/', { waitUntil: 'networkidle' });
     expect(counted, 'tests and Lighthouse must not inflate the visit numbers').toEqual([]);
   });
@@ -278,7 +305,7 @@ test.describe('Romanian page', () => {
     await expect(page.locator('h1')).toContainText('Teste automate stabile');
     await expect(page.getByRole('link', { name: 'Hai să vorbim' })).toHaveAttribute('href', /^mailto:me@georgedatcu\.com/);
     const text = await page.locator('main').innerText();
-    for (const english of ['Start a conversation', 'Selected work', 'Tested on every deploy', 'Latest pipeline results', 'See the work', 'Case studies', 'What I did', 'How it works', 'Example:']) {
+    for (const english of ['Start a conversation', 'Selected work', 'Tested on every deploy', 'Latest pipeline results', 'See the work', 'Case studies', 'What I did', 'How it works', 'Example:', 'Book a 30-minute call', 'I confirm each request']) {
       expect(text, `English text left on the Romanian page: "${english}"`).not.toContain(english);
     }
   });

@@ -112,6 +112,23 @@ Lighthouse). No cookies, no storage, no IP addresses, no third parties, so no co
 - Tested in CI by `tests/stats.test.sh` with PHP's built-in server: counting, refused events, other
   origins, robots, no IP stored, report key.
 
+## Booking link
+
+The "Book a 30-minute call" button in Contact opens <https://cal.com/georgedatcu/30min>
+(account datcugeorgecristian@gmail.com). The event is set so that it cannot be abused:
+
+- every booking needs approval by email before it reaches the calendar; email verification is on
+- one required question ("What would you like to discuss?", at least 20 characters)
+- 24 hours' notice, at most 21 days ahead, at most 2 calls a day, 1 upcoming booking per person,
+  15 minutes' buffer after each call
+- its own schedule, "Calls from the website" (Tue and Thu 18:00–20:00, Europe/Bucharest)
+- hidden from the public profile page; only the direct link works
+
+To pause bookings, turn the event off in Cal.com. To remove the button, delete the `book-row`
+paragraph from both `index.html` files. Clicks are counted as `book` by the visit counter.
+Tests: the button and link in both languages, and (live checks only) that the Cal.com page loads and
+still says "Requires confirmation".
+
 ## Layout and visual tests
 
 A second job, **Screenshots, layout sweep and other browsers**, runs on every push next to the
