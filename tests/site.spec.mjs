@@ -53,6 +53,62 @@ test.describe('home page', () => {
     }
   });
 
+  test('every in-page link scrolls to its section, and #top goes to the very top', async ({ page }) => {
+    const problems = [];
+    for (const path of ['/', '/ro/']) {
+      await page.goto(path);
+      const hrefs = [...new Set(await page.locator('a[href^="#"]').evaluateAll((l) => l.map((a) => a.getAttribute('href'))))];
+      expect(hrefs).toContain('#top');
+      for (const href of hrefs) {
+        if (href === '#main') continue; // the skip link is tested in keyboard.spec.mjs
+        const result = await page.evaluate(async (h) => {
+          document.documentElement.style.scrollBehavior = 'auto';
+          window.scrollTo(0, 3000);
+          await new Promise((r) => setTimeout(r, 50));
+          const a = [...document.querySelectorAll(`a[href="${h}"]`)].find((x) => x.getClientRects().length);
+          if (!a) return 'hidden'; // e.g. menu links behind the closed phone menu
+          a.click();
+          await new Promise((r) => setTimeout(r, 150));
+          if (h === '#top') return scrollY === 0 ? 'ok' : `stayed at ${Math.round(scrollY)}px instead of going to the top`;
+          const t = document.getElementById(h.slice(1));
+          if (!t) return 'points to a section that does not exist';
+          const top = t.getBoundingClientRect().top;
+          const header = document.querySelector('.site-header').getBoundingClientRect().bottom;
+          const atEnd = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
+          const ok = (top >= header - 1 && top <= header + 40) || (atEnd && top >= header - 1 && top < innerHeight);
+          return ok ? 'ok' : `section starts at ${Math.round(top)}px, header ends at ${Math.round(header)}px`;
+        }, href);
+        if (result !== 'ok' && result !== 'hidden') problems.push(`${path} ${href}: ${result}`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('every external link opens a working page', async ({ page, request, isMobile }) => {
+    test.skip(!LIVE || isMobile, 'checked against the live site (after each deploy and every morning), once per run');
+    test.setTimeout(180_000);
+    const urls = new Set();
+    for (const path of ['/', '/ro/']) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      for (const u of await page.locator('a[href^="http"]').evaluateAll((l) => l.map((a) => a.href))) urls.add(u);
+    }
+    const broken = [];
+    const unchecked = [];
+    for (const url of urls) {
+      if (new URL(url).hostname.endsWith('georgedatcu.com')) continue;
+      const res = await request.get(url, {
+        maxRedirects: 10, timeout: 30_000, failOnStatusCode: false,
+        headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 link-check' },
+      }).catch((e) => e);
+      if (res instanceof Error) { broken.push(`${url}: no answer (${res.message.split('\n')[0]})`); continue; }
+      // LinkedIn answers automated requests with 999; rate limits answer 429. Neither says the link is broken.
+      if (res.status() === 999 || res.status() === 429) { unchecked.push(`${url} (HTTP ${res.status()})`); continue; }
+      if (res.status() >= 400) broken.push(`${url}: HTTP ${res.status()}${res.url() !== url ? ` after redirect to ${res.url()}` : ''}`);
+    }
+    if (unchecked.length) test.info().annotations.push({ type: 'not checked', description: unchecked.join(', ') });
+    expect(broken, 'external links that do not open a working page').toEqual([]);
+  });
+
   test('loads the portrait', async ({ page }) => {
     await page.goto('/');
     const img = page.locator('.hero-photo img');
