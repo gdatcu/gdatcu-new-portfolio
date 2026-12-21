@@ -323,6 +323,14 @@ html[lang="ro"] .contact h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); }
   overflow-wrap: anywhere;
 }
 .email:hover { color: var(--page-signal-dark); }
+.copy-row { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.copy-row[hidden] { display: none; }
+.copy-email {
+  font: 500 15px var(--page-sans); color: var(--page-ink); background: none;
+  border: 1px solid var(--page-ink); padding: 7px 14px; cursor: pointer;
+}
+.copy-email:hover { background: var(--page-soft); }
+.copy-status { font-size: 13px; color: var(--page-muted); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 36px; font-weight: 500; }
 
 /* ---------- Footer ---------- */

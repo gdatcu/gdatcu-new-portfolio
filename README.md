@@ -99,6 +99,19 @@ Every push runs [`deploy.yml`](.github/workflows/deploy.yml). Pushes that only c
   check the diff images in the run's artifacts, and if the look is fine, push an empty commit with
   `[update-snapshots]` to the Dependabot branch before merging.
 
+## Visit counter
+
+`stats/hit.php` counts page views, contact clicks, copy-email clicks, booking clicks and followed
+outbound links, per day and language, plus the host name of the referring site. `script.js` sends
+one `sendBeacon` per event, only on the live HTTPS site and never in automated browsers (tests,
+Lighthouse). No cookies, no storage, no IP addresses, no third parties, so no consent banner is needed.
+
+- Data: `/home/zzspggvd/georgedatcu-stats/YYYY-MM.json`, outside the public folder.
+- Report: `https://georgedatcu.com/stats/report.php?key=<key>`. The key is created on first use in
+  `report-key.txt` in the same folder (open it in cPanel File Manager). Wrong or missing key = 404.
+- Tested in CI by `tests/stats.test.sh` with PHP's built-in server: counting, refused events, other
+  origins, robots, no IP stored, report key.
+
 ## Layout and visual tests
 
 A second job, **Screenshots, layout sweep and other browsers**, runs on every push next to the

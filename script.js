@@ -5,8 +5,8 @@
 (function () {
   var RO = (document.documentElement.lang || '').slice(0, 2) === 'ro';
   var T = RO
-    ? { menu: 'Meniu', close: 'Închide', measured: 'Măsurat pe commit-ul ', run: 'Vezi rularea din pipeline', locale: 'ro-RO' }
-    : { menu: 'Menu', close: 'Close', measured: 'Measured on commit ', run: 'See the pipeline run', locale: 'en-GB' };
+    ? { menu: 'Meniu', close: 'Închide', measured: 'Măsurat pe commit-ul ', run: 'Vezi rularea din pipeline', locale: 'ro-RO', copied: 'Adresă copiată', press: 'Selectează adresa și apasă Ctrl+C' }
+    : { menu: 'Menu', close: 'Close', measured: 'Measured on commit ', run: 'See the pipeline run', locale: 'en-GB', copied: 'Copied', press: 'Select the address and press Ctrl+C' };
 
   var menuBtn = document.getElementById('menuBtn');
   var nav = document.getElementById('siteNav');
@@ -87,6 +87,52 @@
         meta.appendChild(r);
       })
       .catch(function () {});
+  }
+
+  // Cookie-free visit counter (stats/hit.php): one small request per page view and per contact
+  // click. No cookies, no storage, no IP addresses. Skipped for automated browsers (tests, Lighthouse)
+  // and anywhere except the live HTTPS site.
+  function track(event, extra) {
+    if (navigator.webdriver || !navigator.sendBeacon || location.protocol !== 'https:') return;
+    try {
+      navigator.sendBeacon('/stats/hit.php', new Blob(['e=' + event + '&p=' + (RO ? 'ro' : 'en') + (extra || '')], { type: 'application/x-www-form-urlencoded' }));
+    } catch (e) { /* counting must never break the page */ }
+  }
+  var from = '';
+  try { from = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { from = ''; }
+  track('view', from && from !== location.hostname ? '&r=' + encodeURIComponent(from) : '');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    if (/^mailto:/.test(a.getAttribute('href'))) track('contact');
+    else if (a.dataset.track === 'book') track('book');
+    else if (a.hostname && a.hostname !== location.hostname) track('out', '&t=' + encodeURIComponent(a.hostname));
+  });
+
+  // Copy-the-email button, for visitors without an email app (hidden when JavaScript is off)
+  var copyRow = document.querySelector('.copy-row');
+  if (copyRow) {
+    var copyBtn = copyRow.querySelector('.copy-email');
+    var copyStatus = copyRow.querySelector('.copy-status');
+    copyRow.hidden = false;
+    copyBtn.addEventListener('click', function () {
+      var address = copyBtn.getAttribute('data-email');
+      var fallback = function () {
+        var link = document.querySelector('.contact .email');
+        var range = document.createRange();
+        range.selectNodeContents(link);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        copyStatus.textContent = T.press;
+      };
+      track('copy');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(address).then(function () { copyStatus.textContent = T.copied; }, fallback);
+      } else {
+        fallback();
+      }
+    });
   }
 
   var year = document.getElementById('year');
