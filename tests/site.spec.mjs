@@ -278,7 +278,7 @@ test.describe('Romanian page', () => {
     await expect(page.locator('h1')).toContainText('Teste automate stabile');
     await expect(page.getByRole('link', { name: 'Hai să vorbim' })).toHaveAttribute('href', /^mailto:me@georgedatcu\.com/);
     const text = await page.locator('main').innerText();
-    for (const english of ['Start a conversation', 'Selected work', 'Tested on every deploy', 'Latest pipeline results', 'See the work', 'Case studies', 'What I did']) {
+    for (const english of ['Start a conversation', 'Selected work', 'Tested on every deploy', 'Latest pipeline results', 'See the work', 'Case studies', 'What I did', 'How it works', 'Example:']) {
       expect(text, `English text left on the Romanian page: "${english}"`).not.toContain(english);
     }
   });
@@ -364,6 +364,23 @@ test.describe('case studies', () => {
         await expect(cases.nth(i).locator('dt')).toHaveCount(3);
         await expect(cases.nth(i).locator('.case-result')).not.toBeEmpty();
       }
+    });
+  }
+});
+
+test.describe('services', () => {
+  for (const [path, label] of [['/', 'How it works:'], ['/ro/', 'Cum lucrăm:']]) {
+    test(`each service says how the work goes, and Engineering links to the reference framework (${path})`, async ({ page }) => {
+      await page.goto(path);
+      const rows = page.locator('#services .row');
+      await expect(rows).toHaveCount(3);
+      for (let i = 0; i < 3; i++) {
+        await expect(rows.nth(i).locator('.how strong')).toHaveText(label);
+        await expect(rows.nth(i).locator('.how')).toBeVisible();
+      }
+      const repo = rows.first().locator('.example a');
+      await expect(repo).toHaveAttribute('href', 'https://github.com/gdatcu/qa-reference-framework');
+      await expect(repo).toBeVisible();
     });
   }
 });
