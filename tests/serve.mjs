@@ -26,18 +26,24 @@ const types = {
 
 const COMPRESS = new Set(['.html', '.css', '.js', '.json', '.txt', '.xml', '.svg']);
 
+// Reads the whole file and compresses it in one go, then sends it with its exact length,
+// so a response can never stall half-way (a streamed response once hung WebKit in CI).
 function send(req, res, status, file) {
-  const ext = path.extname(file);
-  const head = { 'Content-Type': types[ext] || 'application/octet-stream' };
-  const stream = fs.createReadStream(file);
-  stream.on('error', () => res.end());
-  if (COMPRESS.has(ext) && /\bbr\b/.test(req.headers['accept-encoding'] || '')) {
-    res.writeHead(status, { ...head, 'Content-Encoding': 'br', Vary: 'Accept-Encoding' });
-    stream.pipe(zlib.createBrotliCompress()).pipe(res);
-  } else {
+  fs.readFile(file, (err, body) => {
+    if (err) { res.writeHead(500); res.end(); return; }
+    const ext = path.extname(file);
+    const head = { 'Content-Type': types[ext] || 'application/octet-stream' };
+    if (COMPRESS.has(ext)) {
+      head.Vary = 'Accept-Encoding';
+      if (/\bbr\b/.test(req.headers['accept-encoding'] || '')) {
+        body = zlib.brotliCompressSync(body);
+        head['Content-Encoding'] = 'br';
+      }
+    }
+    head['Content-Length'] = body.length;
     res.writeHead(status, head);
-    stream.pipe(res);
-  }
+    res.end(req.method === 'HEAD' ? undefined : body);
+  });
 }
 
 http.createServer((req, res) => {
