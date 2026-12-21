@@ -119,7 +119,8 @@ for (const p of PAGES) {
       await expect(page.getByRole('banner')).toHaveCount(1);
       await expect(page.getByRole('main')).toHaveCount(1);
       await expect(page.getByRole('contentinfo')).toHaveCount(1);
-      await expect(page.getByRole('navigation', { name: p.nav })).toHaveCount(1);
+      // On phones the closed menu is hidden from screen readers too, as it should be
+      await expect(page.getByRole('navigation', { name: p.nav, includeHidden: true })).toHaveCount(1);
       await expect(page.locator('#menuBtn')).toHaveAttribute('aria-controls', 'siteNav');
       await expect(page.locator('#menuBtn')).toHaveAttribute('aria-expanded', 'false');
 
