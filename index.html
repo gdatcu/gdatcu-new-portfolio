@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>George Datcu — QA Automation Engineer, Trainer &amp; Mentor</title>
-  <meta name="description" content="George Datcu builds test automation frameworks (Playwright, Cypress, Selenium, RestAssured, K6), trains QA teams and mentors engineers into automation roles. 7 years in QA automation, 250+ engineers trained.">
+  <meta name="description" content="George Datcu builds test automation frameworks (Playwright, Cypress, Selenium, REST Assured, k6), trains QA teams and mentors engineers into automation roles. 7 years in QA automation, 250+ students trained.">
   <link rel="canonical" href="https://georgedatcu.com/">
   <link rel="alternate" hreflang="en" href="https://georgedatcu.com/">
   <link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/">
@@ -42,14 +42,14 @@
     "name": "George Datcu",
     "url": "https://georgedatcu.com/",
     "image": "https://georgedatcu.com/portrait.jpg",
-    "email": "mailto:me@georgedatcu.com",
+    "email": "me@georgedatcu.com",
     "jobTitle": "QA Automation Engineer, Technical Trainer and Career Mentor",
-    "knowsAbout": ["Test automation", "Playwright", "Cypress", "Selenium", "RestAssured", "API testing", "Performance testing", "K6", "JMeter", "CI/CD", "ISTQB"],
+    "knowsAbout": ["Test automation", "Playwright", "Cypress", "Selenium", "REST Assured", "API testing", "Performance testing", "k6", "JMeter", "CI/CD", "ISTQB"],
     "hasCredential": [
       {"@type": "EducationalOccupationalCredential", "name": "ISTQB Certified Tester Foundation Level"},
       {"@type": "EducationalOccupationalCredential", "name": "SAFe 6.0 Agilist"}
     ],
-    "founder": {"@type": "EducationalOrganization", "name": "QualiAdept", "url": "https://qualiadept.eu/"},
+    "affiliation": {"@type": "EducationalOrganization", "name": "QualiAdept", "url": "https://qualiadept.eu/", "description": "QA academy founded by George Datcu"},
     "sameAs": ["https://www.linkedin.com/in/georgedatcu/", "https://github.com/gdatcu", "https://qualiadept.eu/"]
   }
   </script>
@@ -124,8 +124,8 @@
           <p>I set up new test frameworks or rebuild flaky ones, connect them to your pipeline, and leave a structure your developers can extend without me.</p>
           <ul class="ticks">
             <li>UI and end-to-end: Playwright, Cypress, Selenium</li>
-            <li>API and backend: RestAssured, Postman</li>
-            <li>Performance: K6, JMeter</li>
+            <li>API and backend: REST Assured, Postman</li>
+            <li>Performance: k6, JMeter</li>
             <li>CI/CD: Jenkins, GitHub Actions, GitLab CI</li>
             <li>Test strategy and framework architecture</li>
           </ul>
@@ -159,7 +159,7 @@
     <section class="section wrap" id="work" aria-labelledby="work-title">
       <div class="section-head">
         <p class="label mono">Selected work</p>
-        <h2 id="work-title">Tools and practice apps I built for courses and homework.</h2>
+        <h2 id="work-title">Tools I built, and the practice apps I use in my courses.</h2>
       </div>
 
       <div class="featured">
@@ -194,8 +194,8 @@
           <tbody>
             <tr>
               <th scope="row">hapifyMe!<span class="kind">Social platform</span></th>
-              <td>The full-stack tester sandbox: UI automation with Cypress, security scans with OWASP ZAP and load tests with K6, all on one app.</td>
-              <td class="mono">Cypress · K6 · OWASP ZAP · REST API</td>
+              <td>The full-stack tester sandbox: UI automation with Cypress, security scans with OWASP ZAP and load tests with k6, all on one app.</td>
+              <td class="mono">Cypress · k6 · OWASP ZAP · REST API</td>
               <td class="row-links"><a href="https://apps.qualiadept.eu/hapifyme">Live<span class="sr"> hapifyMe</span></a> <a href="https://github.com/gdatcu/hapifyMe">Source<span class="sr"> hapifyMe</span></a></td>
             </tr>
             <tr>
@@ -266,7 +266,7 @@
           </div>
           <dl>
             <div><dt class="mono">Situation</dt><dd>A static site (HTML, CSS, JavaScript), uploaded to hosting by hand, with no checks before or after publishing.</dd></div>
-            <div><dt class="mono">What I did</dt><dd>A GitHub Actions pipeline runs Playwright tests on desktop and mobile Chromium, an axe-core accessibility scan (WCAG 2.1 AA) and Lighthouse on both language versions. Files are uploaded over FTPS only if everything passes, then the same tests run against the live site.</dd></div>
+            <div><dt class="mono">What I did</dt><dd>A GitHub Actions pipeline runs Playwright tests on desktop and mobile Chromium and in Firefox and WebKit, an axe-core accessibility scan (WCAG 2.1 AA), keyboard checks, a screenshot comparison and Lighthouse, on both language versions. Files are uploaded over FTPS only if everything passes, then the same tests run against the live site, and again every morning.</dd></div>
             <div><dt class="mono">Result</dt><dd>Every change is tested before it reaches visitors, and the measured results are published below. Early on, one check found that files had been uploaded to a folder the site doesn’t serve, although the upload had reported success.</dd></div>
           </dl>
         </article>
@@ -291,7 +291,7 @@
         <div class="tested-head">
           <p class="label mono">Tested on every deploy</p>
           <h2 id="tested-title">This site goes through the same kind of tests I teach.</h2>
-          <p class="dek">Every change runs a Playwright suite on desktop and mobile Chromium, an axe-core accessibility scan and a Lighthouse audit. Nothing is uploaded unless all of them pass, and the results below are published with the commit they measured.</p>
+          <p class="dek">Every change runs a Playwright suite on desktop and mobile Chromium, an axe-core accessibility scan and a Lighthouse audit. The same pages are also checked in Firefox and WebKit, at every width from 320 to 1440 px, using only the keyboard, and against approved screenshots. Nothing is uploaded unless all of them pass, and the results below are published with the commit they measured. After each upload, and again every morning, the live site's security headers and links are checked too.</p>
           <ol class="checks mono" aria-label="Steps in the deploy pipeline">
             <li><span class="ok" aria-hidden="true">✓</span><span>Playwright: content, links, SEO tags, fonts, mobile menu and layout</span></li>
             <li><span class="ok" aria-hidden="true">✓</span><span>axe-core: no WCAG 2.1 AA violations</span></li>
@@ -344,7 +344,7 @@
         </div>
         <div class="about-text">
           <p>I'm a full-stack QA automation engineer. I care about tests that catch real bugs, run fast in CI, and still make sense to the next person who opens them.</p>
-          <p>Alongside my engineering work I train and interview engineers. That keeps my teaching tied to what teams actually need, and keeps my engineering honest about what is easy to learn and what isn't.</p>
+          <p>Alongside my engineering work I train and interview engineers. That keeps my teaching tied to what teams actually need, and reminds me, as an engineer, what is easy to learn and what isn't.</p>
         </div>
       </div>
 
@@ -355,14 +355,14 @@
         </div>
         <div>
           <h3 class="mono">Languages &amp; tools</h3>
-          <ul><li>Java, Python, JavaScript, TypeScript</li><li>Playwright, Cypress, Selenium</li><li>RestAssured, Postman</li><li>K6, JMeter</li></ul>
+          <ul><li>Java, Python, JavaScript, TypeScript</li><li>Playwright, Cypress, Selenium</li><li>REST Assured, Postman</li><li>k6, JMeter</li></ul>
         </div>
         <div>
           <h3 class="mono">DevOps &amp; cloud</h3>
           <ul><li>Jenkins, GitHub Actions, GitLab CI</li><li>Docker, Kubernetes</li><li>AWS, GCP, Azure</li><li>Test reporting and analytics</li></ul>
         </div>
         <div>
-          <h3 class="mono">Credentials</h3>
+          <h3 class="mono">Credentials and roles</h3>
           <ul><li>ISTQB Certified Tester Foundation Level</li><li>SAFe 6.0 Agilist</li><li>Trainer, Luxoft Training</li><li>Course author, Skillab</li></ul>
         </div>
       </div>

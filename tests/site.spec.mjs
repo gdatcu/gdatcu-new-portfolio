@@ -101,8 +101,9 @@ test.describe('home page', () => {
         headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 link-check' },
       }).catch((e) => e);
       if (res instanceof Error) { broken.push(`${url}: no answer (${res.message.split('\n')[0]})`); continue; }
-      // LinkedIn answers automated requests with 999; rate limits answer 429. Neither says the link is broken.
-      if (res.status() === 999 || res.status() === 429) { unchecked.push(`${url} (HTTP ${res.status()})`); continue; }
+      // LinkedIn answers automated requests with 999, rate limits answer 429, and some sites (Skillab) block
+      // data-centre IPs with 403. None of these says the link is broken for a visitor.
+      if ([403, 429, 999].includes(res.status())) { unchecked.push(`${url} (HTTP ${res.status()})`); continue; }
       if (res.status() >= 400) broken.push(`${url}: HTTP ${res.status()}${res.url() !== url ? ` after redirect to ${res.url()}` : ''}`);
     }
     if (unchecked.length) test.info().annotations.push({ type: 'not checked', description: unchecked.join(', ') });
