@@ -97,7 +97,7 @@ jobs:
         run: node tests/quality-report.mjs
 
       - name: Keep quality.json for the deploy
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: quality
           path: quality.json
@@ -105,7 +105,7 @@ jobs:
 
       - name: Keep the test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-reports
           path: |
@@ -196,7 +196,7 @@ jobs:
 
       - name: Keep the reports and screenshot diffs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: browser-test-reports
           path: |
@@ -239,7 +239,7 @@ jobs:
           done
 
       - name: Get the quality report from the test job
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: quality
           path: .
@@ -257,7 +257,7 @@ jobs:
         run: node scripts/build.mjs
 
       - name: Upload changed files to Hostico
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -335,7 +335,7 @@ jobs:
 
       - name: Keep the live test reports
         if: always() && steps.probe.outputs.blocked != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: live-test-reports
           path: |
