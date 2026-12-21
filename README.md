@@ -112,6 +112,13 @@ Lighthouse). No cookies, no storage, no IP addresses, no third parties, so no co
 - Tested in CI by `tests/stats.test.sh` with PHP's built-in server: counting, refused events, other
   origins, robots, no IP stored, report key.
 
+## Writing section
+
+"Writing" / "Articole" (between About and Contact) lists five articles and links to them; it does
+not copy them. QualiAdept articles link to the page's language; the LinkedIn piece exists only in
+English and is marked "în engleză" on the Romanian page. To change the list, edit the `articles`
+list in both `index.html` files. Tested: five items, links out, language, "all articles" link.
+
 ## Booking link
 
 The "Book a 30-minute call" button in Contact opens <https://cal.com/georgedatcu/30min>
