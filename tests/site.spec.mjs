@@ -298,14 +298,14 @@ test.describe('Romanian page', () => {
 
   test('has the same sections and track record as the English page', async ({ page }) => {
     await page.goto('/ro/');
-    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'contact']) {
+    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'writing', 'contact']) {
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     }
     await expect(page.locator('.tests li')).toHaveCount(6);
     await expect(page.locator('h1')).toContainText('Teste automate stabile');
     await expect(page.getByRole('link', { name: 'Hai să vorbim' })).toHaveAttribute('href', /^mailto:me@georgedatcu\.com/);
     const text = await page.locator('main').innerText();
-    for (const english of ['Start a conversation', 'Selected work', 'Tested on every deploy', 'Latest pipeline results', 'See the work', 'Case studies', 'What I did', 'How it works', 'Example:', 'Book a 30-minute call', 'I confirm each request']) {
+    for (const english of ['Start a conversation', 'Selected work', 'Tested on every deploy', 'Latest pipeline results', 'See the work', 'Case studies', 'What I did', 'How it works', 'Example:', 'Book a 30-minute call', 'I confirm each request', 'All articles on QualiAdept', 'I write about']) {
       expect(text, `English text left on the Romanian page: "${english}"`).not.toContain(english);
     }
   });
@@ -395,6 +395,35 @@ test.describe('case studies', () => {
   }
 });
 
+test.describe('writing', () => {
+  for (const [path, lang, more] of [['/', 'en', 'All articles on QualiAdept'], ['/ro/', 'ro', 'Toate articolele, pe QualiAdept']]) {
+    test(`lists five articles that link out, in the page's language where one exists (${path})`, async ({ page }) => {
+      await page.goto(path);
+      const items = page.locator('#writing .articles li');
+      await expect(items).toHaveCount(5);
+      for (let i = 0; i < 5; i++) {
+        await expect(items.nth(i).locator('h3 a')).toBeVisible();
+        await expect(items.nth(i).locator('.art-desc')).not.toBeEmpty();
+        await expect(items.nth(i).locator('.art-meta')).toContainText(/\d{4} · \d+ min · (LinkedIn|QualiAdept)/);
+      }
+      const hrefs = await items.locator('h3 a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+      for (const href of hrefs) {
+        expect(href, 'articles are linked, not copied').toMatch(/^https:\/\/(www\.linkedin\.com\/pulse\/|qualiadept\.eu\/(en|ro)\/articles\/)/);
+        if (href.includes('qualiadept.eu')) expect(href, 'QualiAdept article in the page language').toContain(`/${lang}/articles/`);
+      }
+      // the LinkedIn piece exists only in English; the Romanian page says so
+      const linkedin = items.locator('a[href*="linkedin.com"]');
+      if (lang === 'ro') {
+        await expect(linkedin).toHaveAttribute('hreflang', 'en');
+        await expect(linkedin).toHaveAttribute('lang', 'en');
+        await expect(items.filter({ has: page.locator('a[href*="linkedin.com"]') }).locator('.art-meta')).toContainText('în engleză');
+      }
+      await expect(page.locator('#writing .writing-more a')).toHaveText(more);
+      await expect(page.locator('#writing .writing-more a')).toHaveAttribute('href', `https://qualiadept.eu/${lang}/articles/`);
+    });
+  }
+});
+
 test.describe('services', () => {
   for (const [path, label] of [['/', 'How it works:'], ['/ro/', 'Cum lucrăm:']]) {
     test(`each service says how the work goes, and Engineering links to the reference framework (${path})`, async ({ page }) => {
@@ -450,7 +479,7 @@ test.describe('without JavaScript', () => {
 
   test('all content is visible', async ({ page }) => {
     await page.goto('/');
-    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'contact']) {
+    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'writing', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
     await expect(page.locator('.tests li')).toHaveCount(6);
