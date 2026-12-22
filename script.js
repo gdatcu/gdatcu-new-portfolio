@@ -90,10 +90,30 @@
   }
 
   // Cookie-free visit counter (stats/hit.php): one small request per page view and per contact
-  // click. No cookies, no storage, no IP addresses. Skipped for automated browsers (tests, Lighthouse)
-  // and anywhere except the live HTTPS site.
+  // click. No cookies, no IP addresses. Skipped for automated browsers (tests, Lighthouse), anywhere
+  // except the live HTTPS site, and in the owner's own browsers: opening the site once with ?nocount
+  // stores one flag in that browser (localStorage, never sent anywhere); ?count removes it.
+  var NOCOUNT = 'gd-nocount';
+  var switched = /[?&]nocount(=|&|$)/.test(location.search) ? 'off' : /[?&]count(=|&|$)/.test(location.search) ? 'on' : '';
+  var counted = true;
+  try {
+    if (switched === 'off') localStorage.setItem(NOCOUNT, '1');
+    if (switched === 'on') localStorage.removeItem(NOCOUNT);
+    counted = localStorage.getItem(NOCOUNT) !== '1';
+  } catch (e) { counted = switched !== 'off'; }
+  if (switched) {
+    var note = document.createElement('p');
+    note.className = 'nocount-note mono';
+    note.setAttribute('role', 'status');
+    note.textContent = switched === 'off'
+      ? (RO ? 'Vizitele din acest browser nu mai sunt numărate. Deschide ?count ca să le numeri din nou.' : 'Visits from this browser are no longer counted. Open ?count to count them again.')
+      : (RO ? 'Vizitele din acest browser sunt numărate din nou.' : 'Visits from this browser are counted again.');
+    var main = document.getElementById('main');
+    if (main) main.insertBefore(note, main.firstChild);
+    if (history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+  }
   function track(event, extra) {
-    if (navigator.webdriver || !navigator.sendBeacon || location.protocol !== 'https:') return;
+    if (!counted || switched || navigator.webdriver || !navigator.sendBeacon || location.protocol !== 'https:') return;
     try {
       navigator.sendBeacon('/stats/hit.php', new Blob(['e=' + event + '&p=' + (RO ? 'ro' : 'en') + (extra || '')], { type: 'application/x-www-form-urlencoded' }));
     } catch (e) { /* counting must never break the page */ }

@@ -67,7 +67,7 @@ export function layoutProblems(opts = {}) {
 
   // 5. Tap targets: at least 24x24 px, or far enough from other targets (WCAG 2.2, 2.5.8)
   if (checkTargets) {
-    const targets = all.filter((e) => e.matches('button, .btn, .site-nav a, .wordmark, .links a, .row-links a, .contact-links a, .email, .link, .footer-row a'));
+    const targets = all.filter((e) => e.matches('button, .btn, .site-nav a, .page-nav a, .wordmark, .links a, .row-links a, .contact-links a, .email, .link, .footer-row a, .article-back a'));
     const boxes = targets.map((e) => ({ e, r: e.getBoundingClientRect() }));
     for (const { e, r } of boxes) {
       if (r.width >= 24 && r.height >= 24) continue;

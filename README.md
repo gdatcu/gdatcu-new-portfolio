@@ -106,6 +106,11 @@ outbound links, per day and language, plus the host name of the referring site. 
 one `sendBeacon` per event, only on the live HTTPS site and never in automated browsers (tests,
 Lighthouse). No cookies, no storage, no IP addresses, no third parties, so no consent banner is needed.
 
+Your own visits: open `https://georgedatcu.com/?nocount` once in each browser you use (laptop, phone).
+That browser stores one flag (`gd-nocount` in localStorage, never sent anywhere) and stops counting;
+a short note confirms it. `?count` turns counting back on. Visitors never get this flag, so for them
+nothing is stored. Tested in `describe('not counting the owner’s visits')`.
+
 - Data: `/home/zzspggvd/georgedatcu-stats/YYYY-MM.json`, outside the public folder.
 - Report: `https://georgedatcu.com/stats/report.php?key=<key>`. The key is created on first use in
   `report-key.txt` in the same folder (open it in cPanel File Manager). Wrong or missing key = 404.
@@ -122,6 +127,19 @@ bot check sometimes blocks GitHub's runners. For the previous day it:
 3. emails the same report, with the link to the full report (key included).
 
 Settings, in `/home/zzspggvd/georgedatcu-stats/` (never in this public repo):
+
+## Articles on this site
+
+`/articles/` lists articles kept here in full; each article is `/articles/<slug>/index.html`, written
+as plain HTML with the same header, footer and stylesheet (`.article-head`, `.prose`, `.article-foot`).
+The first one, `what-i-look-for-in-qa-and-java-candidates`, is the LinkedIn article of 12 Dec 2026,
+copied word for word; its page says where it was first published and links there. The canonical
+address is the copy on this site. The Writing section on both home pages links to it.
+
+To add an article: copy the article folder, change the text and the `<head>` (title, description,
+canonical, `og:url`, JSON-LD), add it to `articles/index.html`, `sitemap.xml`, the `PAGES` list in
+`scripts/build.mjs` and the cache-busting lines in the deploy workflow. Tested: canonical, JSON-LD,
+sections, links, axe, no third-party requests, layout sweep 320–1440 px in three browsers.
 
 - `daily-config.json`: `{"email": "<address>", "github_repo": "gdatcu/georgedatcu-stats"}`
 - `github-token.txt`: a fine-grained token for that one repository only (Contents and Issues:
