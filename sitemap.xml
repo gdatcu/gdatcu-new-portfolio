@@ -22,4 +22,14 @@
     <loc>https://georgedatcu.com/articles/what-i-look-for-in-qa-and-java-candidates/</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
+  <url>
+    <loc>https://georgedatcu.com/ro/articles/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://georgedatcu.com/articles/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/articles/"/>
+  </url>
+  <url>
+    <loc>https://georgedatcu.com/ro/articles/plan-istqb-ctfl-30-zile/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
 </urlset>

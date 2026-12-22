@@ -97,7 +97,7 @@ for (const path of PAGES) {
 }
 
 // Article pages: no pipeline results, no phone menu, mostly long text and links
-for (const path of ['/articles/', '/articles/what-i-look-for-in-qa-and-java-candidates/']) {
+for (const path of ['/articles/', '/articles/what-i-look-for-in-qa-and-java-candidates/', '/ro/articles/', '/ro/articles/plan-istqb-ctfl-30-zile/']) {
   test.describe(`layout ${path}`, () => {
     test('every width from 320 to 1440 px', async ({ page }) => {
       test.setTimeout(180_000);
