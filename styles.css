@@ -379,7 +379,8 @@ html[lang="ro"] .section h2, html[lang="ro"] .academy h2 { font-size: clamp(1.75
   margin: 18px 0 0; padding: 16px 18px; background: var(--page-soft); border-left: 3px solid var(--page-ink);
   font-family: var(--page-mono); font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.q code, .quiz-page .q-answer code { font-family: var(--page-mono); font-size: 0.88em; overflow-wrap: anywhere; }
+.q-code code { font: inherit; }
+.q-option code, .q-answer code { font-family: var(--page-mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .q-options { display: grid; gap: 8px; margin-top: 18px; }
 .q-option {
   display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; column-gap: 10px;
