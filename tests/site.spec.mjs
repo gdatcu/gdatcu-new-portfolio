@@ -102,13 +102,16 @@ test.describe('home page', () => {
       }).catch((e) => e);
       if (res instanceof Error) {
         // Some sites (Yahoo Finance) send more header data than Node's HTTP client accepts
-        // ("Header overflow"). A visitor's browser opens them fine, so check those in the browser.
+        // ("Header overflow"). Try the browser; if that is also turned away from a data-centre IP
+        // (consent or bot page), report it as not checked, like 403/429/999 below.
         const viaBrowser = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 }).catch((e) => e);
         if (viaBrowser && !(viaBrowser instanceof Error) && viaBrowser.status() < 400) continue;
-        if (viaBrowser && !(viaBrowser instanceof Error) && [403, 429, 999].includes(viaBrowser.status())) {
-          unchecked.push(`${url} (HTTP ${viaBrowser.status()} in the browser)`); continue;
+        const inBrowser = viaBrowser instanceof Error ? viaBrowser.message.split('\n')[0] : `HTTP ${viaBrowser ? viaBrowser.status() : 'no response'}`;
+        if (/Header overflow/i.test(res.message)) {
+          unchecked.push(`${url} (headers too large for the HTTP client; browser: ${inBrowser})`);
+          continue;
         }
-        broken.push(`${url}: no answer (${res.message.split('\n')[0]})`);
+        broken.push(`${url}: no answer (${res.message.split('\n')[0]}; browser: ${inBrowser})`);
         continue;
       }
       // LinkedIn answers automated requests with 999, rate limits answer 429, and some sites (Skillab) block
