@@ -14,6 +14,9 @@ export function layoutProblems(opts = {}) {
   const style = (e) => getComputedStyle(e);
   const hidden = (e) => {
     if (e.closest('.sr, .skip, [hidden], script, style, template')) return true;
+    // Content of a closed <details> keeps a layout box in some browsers, but nobody can see it
+    const det = e.closest('details');
+    if (det && !det.open && !e.closest('summary')) return true;
     for (let n = e; n && n !== document.body; n = n.parentElement) {
       const s = style(n);
       if (s.display === 'none' || s.visibility === 'hidden' || s.clipPath !== 'none' || s.clip !== 'auto') return true;

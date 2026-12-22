@@ -48,8 +48,11 @@ jobs:
       - name: Version the CSS and JS links (cache busting)
         run: |
           v="${GITHUB_SHA::8}"
-          sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"(/?)script\.js\"#src=\"\1script.js?v=$v\"#" index.html 404.html ro/index.html articles/index.html articles/what-i-look-for-in-qa-and-java-candidates/index.html ro/articles/index.html ro/articles/plan-istqb-ctfl-30-zile/index.html articles/istqb-ctfl-30-day-plan/index.html ro/articles/ce-caut-la-candidatii-qa-si-java/index.html privacy/index.html ro/confidentialitate/index.html
-          grep -c "?v=$v" index.html 404.html ro/index.html articles/index.html articles/what-i-look-for-in-qa-and-java-candidates/index.html ro/articles/index.html ro/articles/plan-istqb-ctfl-30-zile/index.html articles/istqb-ctfl-30-day-plan/index.html ro/articles/ce-caut-la-candidatii-qa-si-java/index.html privacy/index.html ro/confidentialitate/index.html
+          # Every HTML page of the site (same folders skipped as in scripts/build.mjs)
+          pages=$(find . -name '*.html' -not -path './node_modules/*' -not -path './tests/*' -not -path './reports/*' -not -path './test-results/*' -not -path './scripts/*' | sort)
+          sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"(/?)script\.js\"#src=\"\1script.js?v=$v\"#" $pages
+          for f in $pages; do grep -q "?v=$v" "$f" || { echo "::error::$f has no versioned CSS/JS link"; exit 1; }; done
+          echo "Versioned the CSS and JS links in $(echo $pages | wc -w) pages"
 
       - name: Build (inline the CSS, put its hash in the security policy)
         run: node scripts/build.mjs
@@ -71,7 +74,7 @@ jobs:
           BASE_URL: http://127.0.0.1:8080
         run: npx playwright test --project=desktop --project=mobile
 
-      - name: Lighthouse (home page 3x mobile + desktop, Romanian page, every other page once on mobile)
+      - name: Lighthouse (home page 3x mobile + desktop, Romanian page, every other page in the sitemap once on mobile)
         run: |
           # Pinned Chromium from the Playwright install (the runner's own Chrome changes between images)
           export CHROME_PATH="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
@@ -95,10 +98,8 @@ jobs:
           for i in 1 2 3; do lh reports/lighthouse-mobile-$i.json http://127.0.0.1:8080/; done
           lh reports/lighthouse-desktop.json http://127.0.0.1:8080/ --preset=desktop
           lh reports/lighthouse-ro-mobile.json http://127.0.0.1:8080/ro/
-          # Every other page once, on a phone, held to the same thresholds (file name from the path)
-          for p in articles/ articles/what-i-look-for-in-qa-and-java-candidates/ articles/istqb-ctfl-30-day-plan/ \
-                   ro/articles/ ro/articles/plan-istqb-ctfl-30-zile/ ro/articles/ce-caut-la-candidatii-qa-si-java/ \
-                   privacy/ ro/confidentialitate/; do
+          # Every other page in the sitemap once, on a phone, held to the same thresholds
+          for p in $(grep -o '<loc>https://georgedatcu.com/[^<]*</loc>' sitemap.xml | sed -E 's#<loc>https://georgedatcu.com/##; s#</loc>##' | grep -vxE '|ro/'); do
             lh "reports/lighthouse-page-$(printf '%s' "${p%/}" | tr '/' '_').json" "http://127.0.0.1:8080/$p"
           done
 
@@ -243,8 +244,12 @@ jobs:
 
       - name: Check that the required files exist
         run: |
-          for f in .htaccess stats/hit.php stats/report.php stats/lib.php stats/daily.php stats/.htaccess index.html ro/index.html styles.css script.js portrait.jpg portrait-480.jpg portrait-480.webp portrait-640.webp portrait-960.webp og-image.jpg favicon.ico 404.html og-image-ro.jpg articles/index.html articles/what-i-look-for-in-qa-and-java-candidates/index.html ro/articles/index.html ro/articles/plan-istqb-ctfl-30-zile/index.html articles/istqb-ctfl-30-day-plan/index.html ro/articles/ce-caut-la-candidatii-qa-si-java/index.html privacy/index.html ro/confidentialitate/index.html robots.txt sitemap.xml fonts/archivo-latin-400.woff2; do
+          for f in .htaccess .well-known/security.txt stats/hit.php stats/report.php stats/lib.php stats/daily.php stats/.htaccess styles.css script.js portrait.jpg portrait-480.jpg portrait-480.webp portrait-640.webp portrait-960.webp og-image.jpg og-image-ro.jpg favicon.ico 404.html robots.txt sitemap.xml feed.xml ro/feed.xml fonts/archivo-latin-400.woff2; do
             test -f "$f" || { echo "::error::$f is missing from the repo"; exit 1; }
+          done
+          # ...and every page listed in the sitemap
+          for p in $(grep -o '<loc>https://georgedatcu.com/[^<]*</loc>' sitemap.xml | sed -E 's#<loc>https://georgedatcu.com/##; s#</loc>##'); do
+            test -f "${p}index.html" || { echo "::error::${p}index.html is in the sitemap but missing from the repo"; exit 1; }
           done
 
       - name: Get the quality report from the test job
@@ -259,8 +264,11 @@ jobs:
       - name: Version the CSS and JS links (cache busting)
         run: |
           v="${GITHUB_SHA::8}"
-          sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"(/?)script\.js\"#src=\"\1script.js?v=$v\"#" index.html 404.html ro/index.html articles/index.html articles/what-i-look-for-in-qa-and-java-candidates/index.html ro/articles/index.html ro/articles/plan-istqb-ctfl-30-zile/index.html articles/istqb-ctfl-30-day-plan/index.html ro/articles/ce-caut-la-candidatii-qa-si-java/index.html privacy/index.html ro/confidentialitate/index.html
-          grep -c "?v=$v" index.html 404.html ro/index.html articles/index.html articles/what-i-look-for-in-qa-and-java-candidates/index.html ro/articles/index.html ro/articles/plan-istqb-ctfl-30-zile/index.html articles/istqb-ctfl-30-day-plan/index.html ro/articles/ce-caut-la-candidatii-qa-si-java/index.html privacy/index.html ro/confidentialitate/index.html
+          # Every HTML page of the site (same folders skipped as in scripts/build.mjs)
+          pages=$(find . -name '*.html' -not -path './node_modules/*' -not -path './tests/*' -not -path './reports/*' -not -path './test-results/*' -not -path './scripts/*' | sort)
+          sed -i -E "s#href=\"(/?)styles\.css\"#href=\"\1styles.css?v=$v\"#; s#src=\"(/?)script\.js\"#src=\"\1script.js?v=$v\"#" $pages
+          for f in $pages; do grep -q "?v=$v" "$f" || { echo "::error::$f has no versioned CSS/JS link"; exit 1; }; done
+          echo "Versioned the CSS and JS links in $(echo $pages | wc -w) pages"
 
       - name: Build (inline the CSS, put its hash in the security policy)
         run: node scripts/build.mjs

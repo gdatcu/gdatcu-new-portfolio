@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>George Datcu — Articles</title>
+    <link>https://georgedatcu.com/articles/</link>
+    <description>Articles by George Datcu on technical interviews, test automation and the QA job market.</description>
+    <language>en-gb</language>
+    <lastBuildDate>Sat, 12 Dec 2026 08:00:00 GMT</lastBuildDate>
+    <atom:link href="https://georgedatcu.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>What I Look for in QA and Java Candidates Now That the Market Got Picky</title>
+      <link>https://georgedatcu.com/articles/what-i-look-for-in-qa-and-java-candidates/</link>
+      <guid isPermaLink="true">https://georgedatcu.com/articles/what-i-look-for-in-qa-and-java-candidates/</guid>
+      <pubDate>Sat, 12 Dec 2026 08:00:00 GMT</pubDate>
+      <description>What separates a yes from a no in Java and QA/Test Automation interviews now that hiring has narrowed, the questions I ask, and how to prepare in two hours.</description>
+    </item>
+    <item>
+      <title>How to Pass the ISTQB CTFL v4.0 Exam the First Time: a 30-Day Study Plan</title>
+      <link>https://georgedatcu.com/articles/istqb-ctfl-30-day-plan/</link>
+      <guid isPermaLink="true">https://georgedatcu.com/articles/istqb-ctfl-30-day-plan/</guid>
+      <pubDate>Sat, 05 Dec 2026 08:00:00 GMT</pubDate>
+      <description>Where the 40 points are in ISTQB CTFL v4.0, a plan in 4 sprints of 60–90 minutes a day, and how to treat the mistakes from your mock exams like bugs.</description>
+    </item>
+  </channel>
+</rss>

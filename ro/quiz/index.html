@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Găsește testul instabil — un quiz Playwright — George Datcu</title>
+  <meta name="description" content="Șase teste Playwright scurte, care trec pe mașina ta și pică din când în când în CI. Alege schimbarea care rezolvă cauza, nu simptomul. Răspunsurile sunt explicate.">
+  <link rel="canonical" href="https://georgedatcu.com/ro/quiz/">
+  <link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/quiz/">
+  <link rel="alternate" hreflang="en" href="https://georgedatcu.com/quiz/">
+  <meta name="theme-color" content="#ffffff">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ro_RO">
+  <meta property="og:url" content="https://georgedatcu.com/ro/quiz/">
+  <meta property="og:title" content="Găsește testul instabil">
+  <meta property="og:description" content="Șase teste Playwright scurte, care trec pe mașina ta și pică din când în când în CI. Alege schimbarea care rezolvă cauza, nu simptomul. Răspunsurile sunt explicate.">
+  <meta property="og:image" content="https://georgedatcu.com/ro/quiz/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Găsește testul instabil">
+  <meta name="twitter:description" content="Șase teste Playwright scurte, care trec pe mașina ta și pică din când în când în CI. Alege schimbarea care rezolvă cauza, nu simptomul. Răspunsurile sunt explicate.">
+  <meta name="twitter:image" content="https://georgedatcu.com/ro/quiz/og.jpg">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/archivo-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/archivo-latin-ext-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/archivo-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Quiz",
+    "name": "Găsește testul instabil",
+    "about": "Flaky tests in Playwright",
+    "educationalLevel": "intermediate",
+    "inLanguage": "ro",
+    "url": "https://georgedatcu.com/ro/quiz/",
+    "author": {
+      "@type": "Person",
+      "name": "George Datcu",
+      "url": "https://georgedatcu.com/ro/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Sari la conținut</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="/ro/">George Datcu</a>
+      <nav class="page-nav" aria-label="Principal">
+        <a href="/ro/articles/">Articole</a>
+        <a href="/ro/#contact">Contact</a>
+        <a href="/quiz/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap article quiz-page">
+      <header class="article-head">
+        <p class="label mono">Quiz · Playwright</p>
+        <h1>Găsește testul instabil</h1>
+        <p class="dek">Șase teste Playwright scurte, care trec pe mașina ta și pică din când în când în CI. Pentru fiecare, alege schimbarea care rezolvă cauza, nu simptomul.</p>
+        <p class="article-meta mono">6 întrebări · cam 5 minute · răspunsurile rămân în browserul tău</p>
+      </header>
+
+      <ol class="quiz">
+      <li class="q" id="q1" data-answer="b">
+        <fieldset>
+          <legend><span class="q-num mono">Întrebarea 1/6</span> Trece pe laptopul tău și pică în CI cam o dată pe săptămână. Care e cea mai bună soluție?</legend>
+          <pre class="q-code" lang="en"><code>await page.getByRole(&#x27;button&#x27;, { name: &#x27;Save&#x27; }).click();
+await page.waitForTimeout(2000);
+expect(await page.getByText(&#x27;Saved&#x27;).isVisible()).toBe(true);</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q1" value="a"> <span class="q-letter mono">A.</span> <span>Crești așteptarea la 5000 ms.</span></label>
+            <label class="q-option"><input type="radio" name="q1" value="b"> <span class="q-letter mono">B.</span> <span>Înlocuiești ultimele două rânduri cu <code>await expect(page.getByText('Saved')).toBeVisible();</code></span></label>
+            <label class="q-option"><input type="radio" name="q1" value="c"> <span class="q-letter mono">C.</span> <span>Setezi <code>retries: 3</code> în config.</span></label>
+            <label class="q-option"><input type="radio" name="q1" value="d"> <span class="q-letter mono">D.</span> <span>Rulezi jobul de CI pe o mașină mai rapidă.</span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Verifică răspunsul</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Arată răspunsul</summary>
+          <p><strong>Răspuns: B.</strong> <code>isVisible()</code> verifică o singură dată și răspunde imediat, iar așteptarea fixă doar ghicește cât durează salvarea. O aserțiune web-first precum <code>toBeVisible()</code> verifică din nou până apare textul sau expiră timpul, deci așteaptă exact cât e nevoie. Retry-urile și mașinile mai rapide ascund problema de sincronizare, nu o elimină.</p>
+        </details>
+      </li>
+      <li class="q" id="q2" data-answer="c">
+        <fieldset>
+          <legend><span class="q-num mono">Întrebarea 2/6</span> Fiecare test trece singur. Cu mai mulți workeri, unul dintre ele pică uneori. Ce rezolvă cauza?</legend>
+          <pre class="q-code" lang="en"><code>test(&#x27;admin can rename a project&#x27;, async ({ page }) =&gt; {
+  await page.goto(&#x27;/projects/42&#x27;);
+  // ...
+});
+
+test(&#x27;admin can delete a project&#x27;, async ({ page }) =&gt; {
+  await page.goto(&#x27;/projects/42&#x27;);
+  // ...
+});</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q2" value="a"> <span class="q-letter mono">A.</span> <span>Setezi <code>workers: 1</code> definitiv.</span></label>
+            <label class="q-option"><input type="radio" name="q2" value="b"> <span class="q-letter mono">B.</span> <span>Le pui în <code>test.describe.serial</code>, ca să ruleze mereu în aceeași ordine.</span></label>
+            <label class="q-option"><input type="radio" name="q2" value="c"> <span class="q-letter mono">C.</span> <span>Fiecare test își creează propriul proiect, într-un fixture sau prin API, și îl șterge la final.</span></label>
+            <label class="q-option"><input type="radio" name="q2" value="d"> <span class="q-letter mono">D.</span> <span>Adaugi o așteptare de o secundă la începutul testului de ștergere.</span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Verifică răspunsul</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Arată răspunsul</summary>
+          <p><strong>Răspuns: C.</strong> Ambele teste modifică același proiect, așa că rezultatul depinde de care rulează primul. Un singur worker sau modul serial fixează ordinea, dar păstrează dependența ascunsă și fac suita mai lentă. Când fiecare test își creează datele de care are nevoie, testele pot rula în orice ordine și în paralel.</p>
+        </details>
+      </li>
+      <li class="q" id="q3" data-answer="d">
+        <fieldset>
+          <legend><span class="q-num mono">Întrebarea 3/6</span> Rândul acesta se strică de fiecare dată când se schimbă structura paginii. Care locator rezistă cel mai bine?</legend>
+          <pre class="q-code" lang="en"><code>await page.locator(&#x27;#root &gt; div &gt; div:nth-child(3) &gt; form &gt; button&#x27;).click();</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q3" value="a"> <span class="q-letter mono">A.</span> <span><code>page.locator('xpath=//*[@id="root"]/div/div[3]/form/button')</code></span></label>
+            <label class="q-option"><input type="radio" name="q3" value="b"> <span class="q-letter mono">B.</span> <span><code>page.locator('.btn.btn-primary.mt-2')</code></span></label>
+            <label class="q-option"><input type="radio" name="q3" value="c"> <span class="q-letter mono">C.</span> <span><code>page.locator('button').nth(4)</code></span></label>
+            <label class="q-option"><input type="radio" name="q3" value="d"> <span class="q-letter mono">D.</span> <span><code>page.getByRole('button', { name: 'Place order' })</code></span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Verifică răspunsul</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Arată răspunsul</summary>
+          <p><strong>Răspuns: D.</strong> Un rol și un nume vizibil descriu ce vede utilizatorul, nu cum e construită pagina, așa că rezistă la schimbări de structură și de stil. Dacă butonul chiar dispare, testul pică din motivul corect. Când textul se schimbă des sau e tradus, <code>getByTestId()</code> e următoarea alegere bună.</p>
+        </details>
+      </li>
+      <li class="q" id="q4" data-answer="c">
+        <fieldset>
+          <legend><span class="q-num mono">Întrebarea 4/6</span> Pică pe serverul de CI, dar niciodată pe laptopul tău, și mai des la rulările care pornesc aproape de miezul nopții. Care e soluția cea mai sigură?</legend>
+          <pre class="q-code" lang="en"><code>await page.goto(&#x27;/invoices/new&#x27;);
+const today = new Date().toLocaleDateString(&#x27;en-GB&#x27;);
+await expect(page.getByLabel(&#x27;Issue date&#x27;)).toHaveValue(today);</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q4" value="a"> <span class="q-letter mono">A.</span> <span>Nu rulezi suita aproape de miezul nopții.</span></label>
+            <label class="q-option"><input type="radio" name="q4" value="b"> <span class="q-letter mono">B.</span> <span>Verifici doar anul.</span></label>
+            <label class="q-option"><input type="radio" name="q4" value="c"> <span class="q-letter mono">C.</span> <span>Înainte să deschizi pagina, fixezi ora cu <code>page.clock.setFixedTime()</code>, setezi <code>timezoneId</code> în config și aștepți acea dată cunoscută.</span></label>
+            <label class="q-option"><input type="radio" name="q4" value="d"> <span class="q-letter mono">D.</span> <span>Reiei testul când pică.</span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Verifică răspunsul</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Arată răspunsul</summary>
+          <p><strong>Răspuns: C.</strong> Testul citește ceasul mașinii pe care rulează, pagina citește ceasul browserului, iar cele două pot fi în fusuri orare diferite (serverele de CI rulează des pe UTC) sau de o parte și de alta a miezului nopții. API-ul de ceas din Playwright și un <code>timezoneId</code> fix transformă timpul într-o valoare cunoscută, deci rezultatul așteptat e știut dinainte.</p>
+        </details>
+      </li>
+      <li class="q" id="q5" data-answer="a">
+        <fieldset>
+          <legend><span class="q-num mono">Întrebarea 5/6</span> Pagina de checkout apelează din browser sandbox-ul unui procesator de plăți. Cam o rulare din 30 expiră la ultimul rând. Ce ar trebui să facă acest test de UI?</legend>
+          <pre class="q-code" lang="en"><code>await page.goto(&#x27;/checkout&#x27;);
+await page.getByRole(&#x27;button&#x27;, { name: &#x27;Pay&#x27; }).click();
+await expect(page.getByText(&#x27;Payment accepted&#x27;)).toBeVisible();</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q5" value="a"> <span class="q-letter mono">A.</span> <span>Răspunde în test la cererea către procesator cu <code>page.route()</code> și un răspuns înregistrat, și păstrează o verificare separată pe sandbox-ul real.</span></label>
+            <label class="q-option"><input type="radio" name="q5" value="b"> <span class="q-letter mono">B.</span> <span>Crește timeout-ul ultimei aserțiuni la 60 de secunde.</span></label>
+            <label class="q-option"><input type="radio" name="q5" value="c"> <span class="q-letter mono">C.</span> <span>Șterge ultima aserțiune.</span></label>
+            <label class="q-option"><input type="radio" name="q5" value="d"> <span class="q-letter mono">D.</span> <span>Reia testul de până la cinci ori.</span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Verifică răspunsul</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Arată răspunsul</summary>
+          <p><strong>Răspuns: A.</strong> Un test de UI ar trebui să pice când pagina ta e greșită, nu când sandbox-ul altcuiva e lent. <code>page.route()</code> răspunde imediat la cerere cu un răspuns cunoscut. Integrarea reală merită în continuare un test, dar unul separat, ca eșecurile ei să fie raportate drept ce sunt.</p>
+        </details>
+      </li>
+      <li class="q" id="q6" data-answer="d">
+        <fieldset>
+          <legend><span class="q-num mono">Întrebarea 6/6</span> Un test a picat o dată în ultimele 50 de rulări de CI și nu reușești să-l faci să pice pe laptop. Ce faci întâi?</legend>
+          <pre class="q-code" lang="en"><code>// playwright.config.ts
+use: { trace: &#x27;retain-on-failure&#x27; },</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q6" value="a"> <span class="q-letter mono">A.</span> <span>Ștergi testul; nu merită timpul.</span></label>
+            <label class="q-option"><input type="radio" name="q6" value="b"> <span class="q-letter mono">B.</span> <span>Adaugi retry-uri, ca să nu mai pice build-ul.</span></label>
+            <label class="q-option"><input type="radio" name="q6" value="c"> <span class="q-letter mono">C.</span> <span>Crești toate timeout-urile din config.</span></label>
+            <label class="q-option"><input type="radio" name="q6" value="d"> <span class="q-letter mono">D.</span> <span>Deschizi trace-ul rulării picate, vezi ce arăta pagina la pasul care a picat, apoi încerci să reproduci cu <code>npx playwright test --repeat-each=50</code>.</span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Verifică răspunsul</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Arată răspunsul</summary>
+          <p><strong>Răspuns: D.</strong> Trace-ul păstrează fiecare acțiune, cerere de rețea și captură a paginii din rularea picată, așa că vezi cauza în loc s-o ghicești. <code>--repeat-each</code> rulează testul de multe ori, ca să reproduci eșecul și apoi să dovedești că l-ai reparat. Un retry poate rămâne ca plasă de siguranță, dar un test care trece doar la retry e raportat ca flaky: tratează-l ca pe un bug de reparat, nu ca pe o trecere.</p>
+        </details>
+      </li>
+      </ol>
+
+      <div class="quiz-score" id="quizScore" hidden>
+        <p class="quiz-score-text" role="status">Răspunde la întrebări ca să-ți vezi scorul.</p>
+        <button type="button" class="q-reset">Ia-o de la capăt</button>
+      </div>
+
+      <footer class="article-foot">
+        <p>Ai un test instabil căruia nu-i găsești cauza? Scrie-mi la <a href="mailto:me@georgedatcu.com?subject=Un%20test%20instabil">me@georgedatcu.com</a>. Pentru locatori, mai pe larg, citește <a href="https://qualiadept.eu/ro/articles/ghid-selectoare-playwright">ghidul de selectoare Playwright</a> pe QualiAdept.</p>
+        <p class="article-back"><a href="/ro/articles/">Articole</a> <a href="/ro/">Pagina principală</a></p>
+      </footer>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row mono">
+      <span>© <span id="year">2026</span> George Datcu</span>
+      <span class="footer-links"><a href="/ro/confidentialitate/">Confidențialitate</a> <a href="#top">Înapoi sus</a></span>
+    </div>
+  </footer>
+
+  <script src="/script.js" defer></script>
+</body>
+</html>

@@ -57,7 +57,9 @@ if (!roMobile) failures.push('no Lighthouse run for the Romanian page');
 // Every other page (articles, privacy), measured once on mobile
 const pages = fs.readdirSync('reports').filter((f) => /^lighthouse-page-.+\.json$/.test(f)).sort()
   .map((f) => lighthouse(`reports/${f}`));
-const EXPECTED_PAGES = 8;
+// One run per sitemap page apart from the two home pages, which are measured above
+const EXPECTED_PAGES = [...fs.readFileSync('sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/georgedatcu\.com(\/[^<]*)<\/loc>/g)]
+  .filter((m) => m[1] !== '/' && m[1] !== '/ro/').length;
 if (pages.length !== EXPECTED_PAGES) failures.push(`Lighthouse measured ${pages.length} other pages, expected ${EXPECTED_PAGES}`);
 for (const [name, res] of [['mobile', mobile], ['desktop', desktop], ...(roMobile ? [['Romanian page mobile', roMobile]] : []),
   ...pages.map((p) => [`${p.path} mobile`, p])]) {

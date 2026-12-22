@@ -1,0 +1,5 @@
+Contact: mailto:me@georgedatcu.com
+Expires: 2027-12-22T00:00:00.000Z
+Preferred-Languages: en, ro
+Canonical: https://georgedatcu.com/.well-known/security.txt
+Policy: https://georgedatcu.com/privacy/
