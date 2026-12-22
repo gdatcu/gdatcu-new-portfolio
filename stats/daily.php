@@ -144,15 +144,15 @@ $text = [$heading, '', sprintf('%-24s %5s %5s %6s', '', 'EN', 'RO', 'Total')];
 foreach (STATS_EVENTS as $ev) {
     $text[] = sprintf('%-24s %5d %5d %6d', $names[$ev], $count($row, $ev, 'en'), $count($row, $ev, 'ro'), $count($row, $ev));
 }
-array_push($text, ...$prevLine, '', 'Page views, last 7 days: ' . implode(' · ', $week), "This month to $day: $monthLine", $from, $out);
+$text = array_merge($text, $prevLine, ['', 'Page views, last 7 days: ' . implode(' · ', $week), "This month to $day: $monthLine", $from, $out]);
 
 // Markdown for the GitHub issue
 $md = ["| | EN | RO | Total |", "|---|---:|---:|---:|"];
 foreach (STATS_EVENTS as $ev) {
     $md[] = sprintf('| %s | %d | %d | %d |', $names[$ev], $count($row, $ev, 'en'), $count($row, $ev, 'ro'), $count($row, $ev));
 }
-array_push($md, ...($prevLine ? ['', $prevLine[0]] : []), '', '**Page views, last 7 days:** ' . implode(' · ', $week), '', "**This month to $day:** $monthLine", '', $from, '', $out,
-    '', 'Counted in real browsers only: no robots, no automated tests, no cookies, no IP addresses.');
+$md = array_merge($md, $prevLine ? ['', $prevLine[0]] : [], ['', '**Page views, last 7 days:** ' . implode(' · ', $week), '', "**This month to $day:** $monthLine", '', $from, '', $out,
+    '', 'Counted in real browsers only: no robots, no automated tests, no cookies, no IP addresses.']);
 $title = ($weekly ? 'Visits, week of ' . $range($first, $day) : 'Visits on ' . $nice($day)) . ': ' . $plural($views, 'page view');
 
 function gh(string $token, string $method, string $path, ?array $body = null): array
