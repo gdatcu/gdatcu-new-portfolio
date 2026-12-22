@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>George Datcu — Articole</title>
+    <link>https://georgedatcu.com/ro/articles/</link>
+    <description>Articole de George Datcu despre interviuri tehnice, testare automată și piața de QA.</description>
+    <language>ro</language>
+    <lastBuildDate>Sat, 12 Dec 2026 08:00:00 GMT</lastBuildDate>
+    <atom:link href="https://georgedatcu.com/ro/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Ce caut la candidații QA și Java acum, când piața a devenit pretențioasă</title>
+      <link>https://georgedatcu.com/ro/articles/ce-caut-la-candidatii-qa-si-java/</link>
+      <guid isPermaLink="true">https://georgedatcu.com/ro/articles/ce-caut-la-candidatii-qa-si-java/</guid>
+      <pubDate>Sat, 12 Dec 2026 08:00:00 GMT</pubDate>
+      <description>Ce face diferența între „da” și „nu” la interviurile Java și QA/Test Automation acum, când angajările s-au îngustat, întrebările pe care le pun și cum te pregătești în două ore.</description>
+    </item>
+    <item>
+      <title>Cum treci examenul ISTQB CTFL v4.0 din prima: plan de studiu pe 30 de zile</title>
+      <link>https://georgedatcu.com/ro/articles/plan-istqb-ctfl-30-zile/</link>
+      <guid isPermaLink="true">https://georgedatcu.com/ro/articles/plan-istqb-ctfl-30-zile/</guid>
+      <pubDate>Sat, 05 Dec 2026 08:00:00 GMT</pubDate>
+      <description>Unde sunt cele 40 de puncte la ISTQB CTFL v4.0, un plan în 4 sprinturi de 60–90 de minute pe zi și cum îți tratezi greșelile din simulări ca pe niște bug-uri.</description>
+    </item>
+  </channel>
+</rss>

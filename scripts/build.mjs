@@ -5,8 +5,14 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
-const PAGES = ['index.html', 'ro/index.html', '404.html', 'articles/index.html', 'articles/what-i-look-for-in-qa-and-java-candidates/index.html', 'ro/articles/index.html', 'ro/articles/plan-istqb-ctfl-30-zile/index.html',
-  'articles/istqb-ctfl-30-day-plan/index.html', 'ro/articles/ce-caut-la-candidatii-qa-si-java/index.html', 'privacy/index.html', 'ro/confidentialitate/index.html'];
+// Every HTML page of the site (folders that hold tooling or data are skipped)
+const SKIP = new Set(['node_modules', 'tests', 'reports', 'test-results', 'scripts', 'fonts', 'stats', '.git', '.github']);
+const findPages = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+  const p = dir === '.' ? e.name : `${dir}/${e.name}`;
+  if (e.isDirectory()) return SKIP.has(e.name) ? [] : findPages(p);
+  return e.name.endsWith('.html') ? [p] : [];
+});
+const PAGES = findPages('.').sort();
 const LINK = /<link rel="stylesheet" href="\/?styles\.css(?:\?v=[^"]*)?">/;
 
 // Font URLs are relative to the stylesheet; inside /ro/ and the 404 page they must be absolute

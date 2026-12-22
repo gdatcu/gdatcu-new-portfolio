@@ -1,6 +1,7 @@
 // George Datcu — portfolio (English at /, Romanian at /ro/)
 // All content is visible without JavaScript. This script adds the mobile menu, the header
-// state, the one-time test-run animation and the pipeline results published in quality.json.
+// state, the one-time test-run animation, the pipeline results published in quality.json,
+// the visit counter, the copy-email button and the quiz.
 
 (function () {
   var RO = (document.documentElement.lang || '').slice(0, 2) === 'ro';
@@ -152,6 +153,65 @@
       } else {
         fallback();
       }
+    });
+  }
+
+  // Quiz (/quiz/, /ro/quiz/): without JavaScript every answer is under "Show the answer".
+  // With it, "Check answer" marks the choice, opens the explanation and keeps the score.
+  // Nothing is sent anywhere.
+  var quiz = document.querySelector('.quiz');
+  if (quiz) {
+    var Q = RO
+      ? { pick: 'Alege mai întâi un răspuns.', right: 'Corect.', wrong: 'Nu chiar. Răspunsul corect e ', score: function (n, t) { return 'Ai răspuns corect la ' + n + ' din ' + t + '.'; }, left: function (n) { return n === 1 ? 'Mai ai o întrebare.' : 'Mai ai ' + n + ' întrebări.'; } }
+      : { pick: 'Pick an answer first.', right: 'Correct.', wrong: 'Not quite. The answer is ', score: function (n, t) { return 'You got ' + n + ' of ' + t + ' right.'; }, left: function (n) { return n === 1 ? 'One question to go.' : n + ' questions to go.'; } };
+    var items = [].slice.call(quiz.querySelectorAll('.q'));
+    var box = document.getElementById('quizScore');
+    var scoreText = box && box.querySelector('.quiz-score-text');
+    var updateScore = function () {
+      var done = items.filter(function (q) { return q.dataset.done; });
+      var right = done.filter(function (q) { return q.dataset.done === 'right'; }).length;
+      if (!box) return;
+      box.hidden = done.length === 0;
+      scoreText.textContent = done.length === items.length ? Q.score(right, items.length) : Q.left(items.length - done.length);
+    };
+    items.forEach(function (q) {
+      var btn = q.querySelector('.q-check');
+      var result = q.querySelector('.q-result');
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        var chosen = q.querySelector('input:checked');
+        if (!chosen) { result.textContent = Q.pick; return; }
+        var answer = q.dataset.answer;
+        var ok = chosen.value === answer;
+        q.dataset.done = ok ? 'right' : 'wrong';
+        [].forEach.call(q.querySelectorAll('.q-option'), function (label) {
+          var input = label.querySelector('input');
+          input.disabled = true;
+          if (input.value === answer) label.classList.add('is-right');
+          else if (input === chosen) label.classList.add('is-wrong');
+        });
+        result.textContent = ok ? Q.right : Q.wrong + answer.toUpperCase() + '.';
+        q.querySelector('.q-answer').open = true;
+        btn.hidden = true;
+        updateScore();
+      });
+    });
+    var reset = box && box.querySelector('.q-reset');
+    if (reset) reset.addEventListener('click', function () {
+      items.forEach(function (q) {
+        delete q.dataset.done;
+        [].forEach.call(q.querySelectorAll('.q-option'), function (label) {
+          label.classList.remove('is-right', 'is-wrong');
+          var input = label.querySelector('input');
+          input.disabled = false;
+          input.checked = false;
+        });
+        q.querySelector('.q-result').textContent = '';
+        q.querySelector('.q-answer').open = false;
+        q.querySelector('.q-check').hidden = false;
+      });
+      updateScore();
+      items[0].querySelector('input').focus();
     });
   }
 

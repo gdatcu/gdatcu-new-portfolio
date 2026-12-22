@@ -1,7 +1,8 @@
 name: Daily live check
 
-# Every morning: is the site up, is the HTTPS certificate far from expiring, and does the live
-# site still pass the functional, security and keyboard tests? GitHub emails the repository
+# Every morning: is the site up, is the HTTPS certificate far from expiring, does the CAA record
+# still allow the company that issues it, are the security headers still graded A+, and does the
+# live site still pass the functional, security and keyboard tests? GitHub emails the repository
 # owner when a scheduled run fails.
 on:
   schedule:
@@ -27,9 +28,43 @@ jobs:
           end=$(echo | openssl s_client -servername "$HOST" -connect "$HOST:443" 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
           if [ -z "$end" ]; then echo "::error::Could not read the HTTPS certificate of $HOST"; exit 1; fi
           days=$(( ( $(date -d "$end" +%s) - $(date +%s) ) / 86400 ))
-          echo "Certificate valid until $end ($days days left)"
-          echo "- HTTPS certificate: valid until $end ($days days left)" >> "$GITHUB_STEP_SUMMARY"
+          issuer=$(echo | openssl s_client -servername "$HOST" -connect "$HOST:443" 2>/dev/null | openssl x509 -noout -issuer | sed -E 's/.*O ?= ?([^,]*).*/\1/')
+          echo "issuer=$issuer" >> "$GITHUB_ENV"
+          echo "Certificate valid until $end ($days days left), issued by $issuer"
+          echo "- HTTPS certificate: valid until $end ($days days left), issued by $issuer" >> "$GITHUB_STEP_SUMMARY"
           if [ "$days" -lt 14 ]; then echo "::error::The HTTPS certificate expires in $days days (renewal in cPanel: SSL/TLS Status)"; exit 1; fi
+
+      - name: The certificate authority record (CAA) allows the company that issues the certificate
+        run: |
+          # If CAA lists only other companies, the next automatic renewal in cPanel would be refused
+          caa=$(dig +short CAA "$HOST")
+          if [ -z "$caa" ]; then
+            echo "::warning::$HOST has no CAA record, so any certificate authority may issue certificates for it"
+            echo "- CAA record: none" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          echo "$caa"
+          echo "- CAA record: $(echo "$caa" | tr '\n' ' ')" >> "$GITHUB_STEP_SUMMARY"
+          case "$issuer" in
+            *"Let's Encrypt"*) need=letsencrypt.org ;;
+            *Sectigo*|*COMODO*|*cPanel*) need=sectigo.com ;;
+            *) echo "::warning::Unknown certificate issuer '$issuer'; check the CAA record by hand"; exit 0 ;;
+          esac
+          echo "$caa" | grep -q "issue \"$need\"" || { echo "::error::The CAA record does not allow $need, which issues the current certificate: renewal would fail. Add 0 issue \"$need\" in cPanel > Zone Editor."; exit 1; }
+
+      - name: Security headers grade (Mozilla HTTP Observatory)
+        run: |
+          r=$(curl -sS -X POST --max-time 90 "https://observatory-api.mdn.mozilla.net/api/v2/scan?host=$HOST" || true)
+          grade=$(echo "$r" | jq -r '.grade // empty' 2>/dev/null || true)
+          score=$(echo "$r" | jq -r '.score // empty' 2>/dev/null || true)
+          if [ -z "$grade" ]; then
+            echo "::warning title=Security headers not graded::The Observatory gave no grade today: $(echo "$r" | head -c 200)"
+            echo "- Security headers: not graded today (Observatory unavailable)" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          echo "Observatory: $grade, score $score"
+          echo "- Security headers (Mozilla HTTP Observatory): $grade, score $score" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$grade" != "A+" ]; then
+            echo "::error::The security headers grade dropped to $grade (score $score). See https://developer.mozilla.org/en-US/observatory/analyze?host=$HOST"; exit 1
+          fi
 
       - name: The site answers
         id: probe

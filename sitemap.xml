@@ -62,4 +62,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://georgedatcu.com/privacy/"/>
     <xhtml:link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/confidentialitate/"/>
   </url>
+  <url>
+    <loc>https://georgedatcu.com/quiz/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://georgedatcu.com/quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/quiz/"/>
+  </url>
+  <url>
+    <loc>https://georgedatcu.com/ro/quiz/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://georgedatcu.com/quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/quiz/"/>
+  </url>
 </urlset>

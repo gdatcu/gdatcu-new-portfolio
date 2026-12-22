@@ -77,7 +77,7 @@ Every push runs [`deploy.yml`](.github/workflows/deploy.yml). Pushes that only c
   (CSS/JS links carry `?v=<commit>`), images for 30 days, pages and `quality.json` re-checked on
   every visit.
 - **`scripts/build.mjs`** runs in CI before the tests and before the upload. It inlines `styles.css`
-  into the three pages (one request fewer before the first paint) and writes the CSS hash into the
+  into every page (one request fewer before the first paint) and writes the CSS hash into the
   CSP. Never run it on your working copy and commit the result; edit `styles.css` as usual.
 - `tests/serve.mjs` sends the same headers locally, and the suite checks that the headers are
   present and that nothing on the pages is blocked by the CSP. After a deploy the live suite also
@@ -180,12 +180,48 @@ the same header, footer and stylesheet (`.article-head`, `.prose`, `.article-foo
 point to the version in the page's language.
 
 To add an article: copy an article folder in both languages, change the text and the `<head>`
-(title, description, canonical, `hreflang` pair, `og:url`, JSON-LD), add both to the two lists,
-`sitemap.xml`, the `PAGES` list in `scripts/build.mjs`, the page lists in the deploy workflow
-(cache busting, required files, Lighthouse) and `SUBPAGES`/`PAIRS` in `tests/site.spec.mjs`.
+(title, description, canonical, `hreflang` pair, `og:url`, `og:image`/`twitter:image`, JSON-LD), add
+both to the two lists, to `sitemap.xml` (with the `hreflang` pair) and to the RSS feeds (`feed.xml`,
+`ro/feed.xml`), then add a card to `scripts/og-images.py` and run it (`python3 scripts/og-images.py`,
+needs Pillow) to draw the two preview images. Nothing else needs a list: the build, the cache
+busting, the required-files check, Lighthouse, the layout sweep and the page tests all take their
+pages from the sitemap or from the folders, and a test fails if a page is missing from the sitemap.
 Tested: canonical, hreflang pairs, JSON-LD, sections, links, a translation has the same sections,
 list items and links as its original, axe, no third-party requests, Lighthouse, layout sweep
-320–1440 px in three browsers.
+320–1440 px in three browsers, preview image 1200×630, RSS item with the same date and title.
+
+## Preview images
+
+Each article and the quiz has its own 1200×630 `og.jpg` next to its `index.html`, so a link shared on
+LinkedIn shows its own title. `scripts/og-images.py` draws them in the site's fonts (Latin Extended
+for Romanian letters) with the portrait panel copied from `og-image.jpg`. The home, list and privacy
+pages use `og-image.jpg` / `og-image-ro.jpg`. After changing an image, refresh LinkedIn's copy with
+the [Post Inspector](https://www.linkedin.com/post-inspector/).
+
+## RSS feeds
+
+`/feed.xml` (English articles) and `/ro/feed.xml` (Romanian), RSS 2.0, linked from the `<head>` of the
+home, list and article pages and from the article lists. A test checks that each feed lists the same
+articles as its list page, in the same order, with the same title and publication date.
+
+## Quiz
+
+`/quiz/` and `/ro/quiz/`, "Spot the flaky test": six short Playwright tests, four choices each, the
+right one in `data-answer` on each question. Without JavaScript every explanation is under "Show the
+answer"; with it, `script.js` checks the choice, opens the explanation and keeps the score. Nothing is
+sent anywhere (also said on the privacy page). Linked from the Academy section. Tested: six questions
+with four choices, every explanation names the same letter as `data-answer`, wrong and right answers,
+score, start again, no-JS fallback, plus axe, Lighthouse and the layout sweep like every page.
+
+## Security extras
+
+- `/.well-known/security.txt` (RFC 9116): where to report a security problem. Its `Expires` date must
+  stay less than a year ahead; a test fails a month before it runs out (move it one year ahead).
+- CAA record in DNS (cPanel > Zone Editor): only the certificate authorities AutoSSL uses may issue
+  certificates for the domain. The daily check reads the issuer of the live certificate and fails if
+  the CAA record would refuse its next renewal. If the hosting moves, add the new host's authority.
+- The daily check also asks the Mozilla HTTP Observatory for the security-headers grade and fails if it
+  drops below A+ (it was A+, 125/100, on 22 Dec 2026).
 
 ## Privacy page
 

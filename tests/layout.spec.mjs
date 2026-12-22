@@ -1,5 +1,6 @@
 // Generic layout rules, checked at every width from 320 to 1440 px and in unusual content states.
 // Runs in Chromium, Firefox and WebKit (Safari's engine). See layout-checks.mjs for the rules.
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { layoutProblems, pseudoLocalize, TEXT_SPACING_CSS } from './layout-checks.mjs';
 
@@ -96,9 +97,10 @@ for (const path of PAGES) {
   });
 }
 
-// Article and privacy pages: no pipeline results, no phone menu, mostly long text and links
-for (const path of ['/articles/', '/articles/what-i-look-for-in-qa-and-java-candidates/', '/articles/istqb-ctfl-30-day-plan/', '/ro/articles/',
-  '/ro/articles/plan-istqb-ctfl-30-zile/', '/ro/articles/ce-caut-la-candidatii-qa-si-java/', '/privacy/', '/ro/confidentialitate/']) {
+// Every other page in the sitemap (articles, privacy, quiz): no pipeline results, no phone menu, mostly long text and links
+const SUBPAGES = [...fs.readFileSync('sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/georgedatcu\.com(\/[^<]*)<\/loc>/g)]
+  .map((m) => m[1]).filter((p) => p !== '/' && p !== '/ro/');
+for (const path of SUBPAGES) {
   test.describe(`layout ${path}`, () => {
     test('every width from 320 to 1440 px', async ({ page }) => {
       test.setTimeout(180_000);

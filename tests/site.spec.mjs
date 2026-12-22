@@ -497,10 +497,19 @@ const ARTICLE_RO_INTERVIEW = '/ro/articles/ce-caut-la-candidatii-qa-si-java/';
 const ARTICLE_ISTQB_EN = '/articles/istqb-ctfl-30-day-plan/';
 const PRIVACY = '/privacy/';
 const PRIVACY_RO = '/ro/confidentialitate/';
+const QUIZ = '/quiz/';
+const QUIZ_RO = '/ro/quiz/';
+// The sitemap is the one list of pages: every test below that loops over pages reads it, and a
+// test checks that it lists every page in the repo, so a new page can't be left untested.
+const SITEMAP_XML = fs.readFileSync('sitemap.xml', 'utf8');
+const ALL_PAGES = [...SITEMAP_XML.matchAll(/<loc>https:\/\/georgedatcu\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 // Every page apart from the two home pages
-const SUBPAGES = ['/articles/', ARTICLE, ARTICLE_ISTQB_EN, '/ro/articles/', ARTICLE_RO, ARTICLE_RO_INTERVIEW, PRIVACY, PRIVACY_RO];
-// [English page, Romanian page]
-const PAIRS = [['/articles/', '/ro/articles/'], [ARTICLE, ARTICLE_RO_INTERVIEW], [ARTICLE_ISTQB_EN, ARTICLE_RO], [PRIVACY, PRIVACY_RO]];
+const SUBPAGES = ALL_PAGES.filter((p) => p !== '/' && p !== '/ro/');
+// [English page, Romanian page], from the hreflang pairs in the sitemap
+const PAIRS = [...new Set([...SITEMAP_XML.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => {
+  const href = (lang) => (m[1].match(new RegExp(`hreflang="${lang}" href="https://georgedatcu\\.com([^"]*)"`)) || [])[1];
+  return href('en') && href('ro') ? `${href('en')} ${href('ro')}` : '';
+}))].filter((pair) => pair && !pair.startsWith('/ ')).map((pair) => pair.split(' '));
 
 test.describe('articles on this site', () => {
   test('the articles page lists both articles in English, newest first, and links to QualiAdept', async ({ page }) => {
@@ -515,7 +524,8 @@ test.describe('articles on this site', () => {
     await expect(items.first().locator('.art-meta')).toContainText('12 Dec 2026');
     await expect(items.nth(1).locator('.art-meta')).toContainText('5 Dec 2026 · 4 min · translated from Romanian');
     await expect(items.locator('h2 a[lang]')).toHaveCount(0);
-    await expect(page.locator('.writing-more a')).toHaveAttribute('href', 'https://qualiadept.eu/en/articles/');
+    await expect(page.locator('.writing-more a').first()).toHaveAttribute('href', 'https://qualiadept.eu/en/articles/');
+    await expect(page.locator('.writing-more a').nth(1)).toHaveAttribute('href', '/feed.xml');
     await expect(page.locator('.page-nav a[lang="ro"]')).toHaveAttribute('href', '/ro/articles/');
     await expect(page.getByRole('link', { name: 'George Datcu' }).first()).toHaveAttribute('href', '/');
   });
@@ -530,7 +540,8 @@ test.describe('articles on this site', () => {
     expect(await items.locator('h2 a').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual([ARTICLE_RO_INTERVIEW, ARTICLE_RO]);
     await expect(items.first().locator('.art-meta')).toContainText('12 dec. 2026 · 5 min · tradus din engleză');
     await expect(items.locator('h2 a[lang]')).toHaveCount(0);
-    await expect(page.locator('.writing-more a')).toHaveAttribute('href', 'https://qualiadept.eu/ro/articles/');
+    await expect(page.locator('.writing-more a').first()).toHaveAttribute('href', 'https://qualiadept.eu/ro/articles/');
+    await expect(page.locator('.writing-more a').nth(1)).toHaveAttribute('href', '/ro/feed.xml');
     await expect(page.getByRole('link', { name: 'George Datcu' }).first()).toHaveAttribute('href', '/ro/');
     await expect(page.getByRole('link', { name: 'Sari la conținut' })).toHaveAttribute('href', '#main');
   });
@@ -581,7 +592,7 @@ test.describe('articles on this site', () => {
     await expect(page).toHaveTitle('Cum treci examenul ISTQB CTFL v4.0 din prima: plan de studiu pe 30 de zile — George Datcu');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://georgedatcu.com${ARTICLE_RO}`);
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ro_RO');
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://georgedatcu.com/og-image-ro.jpg');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `https://georgedatcu.com${ARTICLE_RO}og.jpg`);
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
     expect(ld['@type']).toBe('Article');
     expect(ld.inLanguage).toBe('ro');
@@ -678,6 +689,154 @@ test.describe('privacy', () => {
     expect(hit).not.toMatch(/setcookie/i);
     // the user agent is only read to skip robots, never written
     expect(hit.match(/\$ua\b/g).length).toBe(3);
+  });
+});
+
+test.describe('pages and sitemap', () => {
+  test('the sitemap lists every page in the repo, and nothing else', () => {
+    const skip = new Set(['node_modules', 'tests', 'reports', 'test-results', 'scripts', 'fonts', 'stats', '.git', '.github']);
+    const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = dir === '.' ? e.name : `${dir}/${e.name}`;
+      if (e.isDirectory()) return skip.has(e.name) ? [] : walk(p);
+      return e.name === 'index.html' ? [`/${p.replace(/index\.html$/, '')}`.replace(/^\/\.\//, '/')] : [];
+    });
+    expect(walk('.').sort()).toEqual([...ALL_PAGES].sort());
+    expect(PAIRS.length, 'every page except the home pages has a translation pair').toBe(SUBPAGES.length / 2);
+  });
+
+  test('every page has a preview image of the right size, and articles and the quiz have their own', async ({ page }) => {
+    await page.goto('/');
+    for (const path of ALL_PAGES) {
+      await page.goto(path);
+      const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+      await expect(page.locator('meta[name="twitter:image"]'), path).toHaveAttribute('content', og);
+      const own = /\/(articles\/[a-z0-9-]+|quiz)\/$/.test(path);
+      if (own) expect(og, `${path} has its own preview image`).toBe(`https://georgedatcu.com${path}og.jpg`);
+      const size = await page.evaluate((src) => new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(`${img.naturalWidth}x${img.naturalHeight}`);
+        img.onerror = () => resolve('not found');
+        img.src = `${new URL(src).pathname}?nc=${Date.now()}`;
+      }), og);
+      expect(size, `${path}: ${og}`).toBe('1200x630');
+    }
+  });
+});
+
+test.describe('quiz', () => {
+  for (const [path, lang, answerWord, pick, scoreAll] of [[QUIZ, 'en', 'Answer', 'Pick an answer first.', 'You got 6 of 6 right.'],
+    [QUIZ_RO, 'ro', 'Răspuns', 'Alege mai întâi un răspuns.', 'Ai răspuns corect la 6 din 6.']]) {
+    test(`has six questions with four choices, and each explanation names the right answer (${path})`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('h1')).toHaveCount(1);
+      const qs = page.locator('.quiz .q');
+      await expect(qs).toHaveCount(6);
+      for (let i = 0; i < 6; i++) {
+        const q = qs.nth(i);
+        const answer = await q.getAttribute('data-answer');
+        expect(answer).toMatch(/^[a-d]$/);
+        await expect(q.locator('input[type="radio"]')).toHaveCount(4);
+        expect(await q.locator('input[type="radio"]').evaluateAll((l) => l.map((x) => x.value))).toEqual(['a', 'b', 'c', 'd']);
+        await expect(q.locator('.q-code')).not.toBeEmpty();
+        await expect(q.locator('.q-answer strong')).toHaveText(`${answerWord}: ${answer.toUpperCase()}.`);
+      }
+      const answers = await qs.evaluateAll((l) => l.map((q) => q.dataset.answer));
+      expect(new Set(answers).size, 'the right answers are not all the same letter').toBeGreaterThan(2);
+    });
+
+    test(`checks answers, explains them and keeps the score (${path})`, async ({ page }) => {
+      await page.goto(path);
+      const qs = page.locator('.quiz .q');
+      const first = qs.first();
+      await first.locator('.q-check').click();
+      await expect(first.locator('.q-result')).toHaveText(pick);
+      // A wrong answer shows which one was right and opens the explanation
+      const answer = await first.getAttribute('data-answer');
+      const wrong = ['a', 'b', 'c', 'd'].find((l) => l !== answer);
+      await first.locator(`input[value="${wrong}"]`).check();
+      await first.locator('.q-check').click();
+      await expect(first.locator('.q-result')).toContainText(`${answer.toUpperCase()}.`);
+      await expect(first.locator('.q-option.is-wrong input')).toHaveValue(wrong);
+      await expect(first.locator('.q-option.is-right input')).toHaveValue(answer);
+      await expect(first.locator('.q-answer')).toHaveAttribute('open', '');
+      await expect(first.locator('input').first()).toBeDisabled();
+      await expect(page.locator('#quizScore')).toBeVisible();
+      // Start again, then answer everything correctly
+      await page.locator('.q-reset').click();
+      await expect(first.locator('.q-option.is-wrong')).toHaveCount(0);
+      await expect(first.locator('input').first()).toBeEnabled();
+      for (let i = 0; i < 6; i++) {
+        const q = qs.nth(i);
+        await q.locator(`input[value="${await q.getAttribute('data-answer')}"]`).check();
+        await q.locator('.q-check').click();
+      }
+      await expect(page.locator('.quiz-score-text')).toHaveText(scoreAll);
+    });
+  }
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+    test('every answer is still there, under "Show the answer"', async ({ page }) => {
+      await page.goto(QUIZ);
+      await expect(page.locator('.q-check').first()).toBeHidden();
+      await expect(page.locator('#quizScore')).toBeHidden();
+      await page.locator('.q-answer summary').first().click();
+      await expect(page.locator('.q-answer p').first()).toBeVisible();
+    });
+  });
+
+  test('the home pages link to the quiz in their language', async ({ page }) => {
+    for (const [home, quiz] of [['/', QUIZ], ['/ro/', QUIZ_RO]]) {
+      await page.goto(home);
+      await expect(page.locator(`#academy a[href="${quiz}"]`), home).toHaveCount(1);
+    }
+  });
+});
+
+test.describe('RSS feeds', () => {
+  for (const [feed, list, lang] of [['/feed.xml', '/articles/', 'en'], ['/ro/feed.xml', '/ro/articles/', 'ro']]) {
+    test(`${feed} lists the same articles as ${list}, newest first, with their real dates`, async ({ page }) => {
+      const { status, text } = await fetchText(page, feed);
+      expect(status).toBe(200);
+      const parsed = await page.evaluate((xml) => {
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        if (doc.querySelector('parsererror')) return { error: doc.querySelector('parsererror').textContent };
+        const items = [...doc.querySelectorAll('item')].map((i) => ({
+          title: i.querySelector('title').textContent, link: i.querySelector('link').textContent,
+          guid: i.querySelector('guid').textContent, date: new Date(i.querySelector('pubDate').textContent).toISOString().slice(0, 10),
+        }));
+        return { language: doc.querySelector('channel > language').textContent, self: doc.getElementsByTagName('atom:link')[0].getAttribute('href'), items };
+      }, text);
+      expect(parsed.error).toBeUndefined();
+      expect(parsed.language.slice(0, 2)).toBe(lang);
+      expect(parsed.self).toBe(`https://georgedatcu.com${feed}`);
+      await page.goto(list);
+      const listed = await page.locator('.articles h2 a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+      expect(parsed.items.map((i) => new URL(i.link).pathname)).toEqual(listed);
+      for (const item of parsed.items) {
+        expect(item.guid).toBe(item.link);
+        await page.goto(new URL(item.link).pathname);
+        const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+        expect(item.date, item.link).toBe(ld.datePublished);
+        await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', item.title);
+        await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute('href', `https://georgedatcu.com${feed}`);
+      }
+    });
+  }
+});
+
+test.describe('security.txt', () => {
+  test('says how to report a security problem, and has not expired', async ({ page }) => {
+    const { status, text } = await fetchText(page, '/.well-known/security.txt');
+    expect(status).toBe(200);
+    expect(text).toMatch(/^Contact: mailto:me@georgedatcu\.com$/m);
+    expect(text).toMatch(/^Canonical: https:\/\/georgedatcu\.com\/\.well-known\/security\.txt$/m);
+    const expires = new Date(text.match(/^Expires: (.+)$/m)[1]);
+    const days = (expires - Date.now()) / 86_400_000;
+    // RFC 9116: less than a year ahead. The daily check fails a month before it runs out.
+    expect(days, 'security.txt expires soon: move "Expires" one year ahead').toBeGreaterThan(30);
+    expect(days).toBeLessThan(366);
   });
 });
 

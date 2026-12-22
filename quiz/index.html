@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spot the flaky test — a Playwright quiz — George Datcu</title>
+  <meta name="description" content="Six short Playwright tests that pass on your machine and fail in CI now and then. Pick the change that fixes the cause, not the symptom. The answers are explained.">
+  <link rel="canonical" href="https://georgedatcu.com/quiz/">
+  <link rel="alternate" hreflang="en" href="https://georgedatcu.com/quiz/">
+  <link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/quiz/">
+  <meta name="theme-color" content="#ffffff">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:url" content="https://georgedatcu.com/quiz/">
+  <meta property="og:title" content="Spot the flaky test">
+  <meta property="og:description" content="Six short Playwright tests that pass on your machine and fail in CI now and then. Pick the change that fixes the cause, not the symptom. The answers are explained.">
+  <meta property="og:image" content="https://georgedatcu.com/quiz/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Spot the flaky test">
+  <meta name="twitter:description" content="Six short Playwright tests that pass on your machine and fail in CI now and then. Pick the change that fixes the cause, not the symptom. The answers are explained.">
+  <meta name="twitter:image" content="https://georgedatcu.com/quiz/og.jpg">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/archivo-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/archivo-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Quiz",
+    "name": "Spot the flaky test",
+    "about": "Flaky tests in Playwright",
+    "educationalLevel": "intermediate",
+    "inLanguage": "en",
+    "url": "https://georgedatcu.com/quiz/",
+    "author": {
+      "@type": "Person",
+      "name": "George Datcu",
+      "url": "https://georgedatcu.com/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="/">George Datcu</a>
+      <nav class="page-nav" aria-label="Main">
+        <a href="/articles/">Articles</a>
+        <a href="/#contact">Contact</a>
+        <a href="/ro/quiz/" hreflang="ro" lang="ro">Română</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap article quiz-page">
+      <header class="article-head">
+        <p class="label mono">Quiz · Playwright</p>
+        <h1>Spot the flaky test</h1>
+        <p class="dek">Six short Playwright tests that pass on your machine and fail in CI now and then. For each one, pick the change that fixes the cause, not the symptom.</p>
+        <p class="article-meta mono">6 questions · about 5 minutes · your answers stay in your browser</p>
+      </header>
+
+      <ol class="quiz">
+      <li class="q" id="q1" data-answer="b">
+        <fieldset>
+          <legend><span class="q-num mono">Question 1/6</span> It passes on your laptop and fails in CI about once a week. What is the best fix?</legend>
+          <pre class="q-code" lang="en"><code>await page.getByRole(&#x27;button&#x27;, { name: &#x27;Save&#x27; }).click();
+await page.waitForTimeout(2000);
+expect(await page.getByText(&#x27;Saved&#x27;).isVisible()).toBe(true);</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q1" value="a"> <span class="q-letter mono">A.</span> <span>Raise the wait to 5000 ms.</span></label>
+            <label class="q-option"><input type="radio" name="q1" value="b"> <span class="q-letter mono">B.</span> <span>Replace the last two lines with <code>await expect(page.getByText('Saved')).toBeVisible();</code></span></label>
+            <label class="q-option"><input type="radio" name="q1" value="c"> <span class="q-letter mono">C.</span> <span>Set <code>retries: 3</code> in the config.</span></label>
+            <label class="q-option"><input type="radio" name="q1" value="d"> <span class="q-letter mono">D.</span> <span>Run the CI job on a faster machine.</span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Check answer</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Show the answer</summary>
+          <p><strong>Answer: B.</strong> <code>isVisible()</code> checks once and answers at once, and the fixed wait only guesses how long saving takes. A web-first assertion such as <code>toBeVisible()</code> keeps checking until the text appears or the timeout runs out, so it waits exactly as long as needed. Retries and faster machines hide the race instead of removing it.</p>
+        </details>
+      </li>
+      <li class="q" id="q2" data-answer="c">
+        <fieldset>
+          <legend><span class="q-num mono">Question 2/6</span> Each test passes on its own. With several workers, one of them sometimes fails. What fixes the cause?</legend>
+          <pre class="q-code" lang="en"><code>test(&#x27;admin can rename a project&#x27;, async ({ page }) =&gt; {
+  await page.goto(&#x27;/projects/42&#x27;);
+  // ...
+});
+
+test(&#x27;admin can delete a project&#x27;, async ({ page }) =&gt; {
+  await page.goto(&#x27;/projects/42&#x27;);
+  // ...
+});</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q2" value="a"> <span class="q-letter mono">A.</span> <span>Set <code>workers: 1</code> for good.</span></label>
+            <label class="q-option"><input type="radio" name="q2" value="b"> <span class="q-letter mono">B.</span> <span>Wrap them in <code>test.describe.serial</code> so they always run in the same order.</span></label>
+            <label class="q-option"><input type="radio" name="q2" value="c"> <span class="q-letter mono">C.</span> <span>Give each test its own project, created in a fixture or through the API, and remove it at the end.</span></label>
+            <label class="q-option"><input type="radio" name="q2" value="d"> <span class="q-letter mono">D.</span> <span>Add a one-second wait at the start of the delete test.</span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Check answer</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Show the answer</summary>
+          <p><strong>Answer: C.</strong> Both tests change the same project, so the result depends on which one runs first. One worker or serial mode fixes the order, but keeps the hidden dependency and makes the suite slower. When every test creates the data it needs, tests can run in any order and in parallel.</p>
+        </details>
+      </li>
+      <li class="q" id="q3" data-answer="d">
+        <fieldset>
+          <legend><span class="q-num mono">Question 3/6</span> This line breaks every time the page layout changes. Which locator holds up best?</legend>
+          <pre class="q-code" lang="en"><code>await page.locator(&#x27;#root &gt; div &gt; div:nth-child(3) &gt; form &gt; button&#x27;).click();</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q3" value="a"> <span class="q-letter mono">A.</span> <span><code>page.locator('xpath=//*[@id="root"]/div/div[3]/form/button')</code></span></label>
+            <label class="q-option"><input type="radio" name="q3" value="b"> <span class="q-letter mono">B.</span> <span><code>page.locator('.btn.btn-primary.mt-2')</code></span></label>
+            <label class="q-option"><input type="radio" name="q3" value="c"> <span class="q-letter mono">C.</span> <span><code>page.locator('button').nth(4)</code></span></label>
+            <label class="q-option"><input type="radio" name="q3" value="d"> <span class="q-letter mono">D.</span> <span><code>page.getByRole('button', { name: 'Place order' })</code></span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Check answer</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Show the answer</summary>
+          <p><strong>Answer: D.</strong> A role and a visible name describe what the user sees, not how the page is built, so they survive changes to the structure and the styling. If the button really disappears, the test fails for the right reason. When the text changes often or is translated, <code>getByTestId()</code> is the next best choice.</p>
+        </details>
+      </li>
+      <li class="q" id="q4" data-answer="c">
+        <fieldset>
+          <legend><span class="q-num mono">Question 4/6</span> It fails on the CI server but never on your laptop, and more often for runs that start close to midnight. What is the most reliable fix?</legend>
+          <pre class="q-code" lang="en"><code>await page.goto(&#x27;/invoices/new&#x27;);
+const today = new Date().toLocaleDateString(&#x27;en-GB&#x27;);
+await expect(page.getByLabel(&#x27;Issue date&#x27;)).toHaveValue(today);</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q4" value="a"> <span class="q-letter mono">A.</span> <span>Don't run the suite close to midnight.</span></label>
+            <label class="q-option"><input type="radio" name="q4" value="b"> <span class="q-letter mono">B.</span> <span>Check only the year.</span></label>
+            <label class="q-option"><input type="radio" name="q4" value="c"> <span class="q-letter mono">C.</span> <span>Before opening the page, fix the time with <code>page.clock.setFixedTime()</code>, set <code>timezoneId</code> in the config, and expect that known date.</span></label>
+            <label class="q-option"><input type="radio" name="q4" value="d"> <span class="q-letter mono">D.</span> <span>Retry the test when it fails.</span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Check answer</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Show the answer</summary>
+          <p><strong>Answer: C.</strong> The test reads the clock of the machine that runs it, the page reads the browser's clock, and the two can be in different time zones (CI servers often run on UTC) or on different sides of midnight. Playwright's clock API and a fixed <code>timezoneId</code> turn time into a known input, so the expected value is known in advance.</p>
+        </details>
+      </li>
+      <li class="q" id="q5" data-answer="a">
+        <fieldset>
+          <legend><span class="q-num mono">Question 5/6</span> The checkout page calls a payment provider's sandbox from the browser. About one run in 30 times out on the last line. What should this UI test do?</legend>
+          <pre class="q-code" lang="en"><code>await page.goto(&#x27;/checkout&#x27;);
+await page.getByRole(&#x27;button&#x27;, { name: &#x27;Pay&#x27; }).click();
+await expect(page.getByText(&#x27;Payment accepted&#x27;)).toBeVisible();</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q5" value="a"> <span class="q-letter mono">A.</span> <span>Answer the provider's request in the test with <code>page.route()</code> and a recorded response, and keep one separate check against the real sandbox.</span></label>
+            <label class="q-option"><input type="radio" name="q5" value="b"> <span class="q-letter mono">B.</span> <span>Raise the timeout of the last assertion to 60 seconds.</span></label>
+            <label class="q-option"><input type="radio" name="q5" value="c"> <span class="q-letter mono">C.</span> <span>Remove the last assertion.</span></label>
+            <label class="q-option"><input type="radio" name="q5" value="d"> <span class="q-letter mono">D.</span> <span>Retry the test up to five times.</span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Check answer</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Show the answer</summary>
+          <p><strong>Answer: A.</strong> A UI test should fail when your page is wrong, not when someone else's sandbox is slow. <code>page.route()</code> answers the request with a known response at once. The real integration still deserves a test, but a separate one, so its failures are reported as what they are.</p>
+        </details>
+      </li>
+      <li class="q" id="q6" data-answer="d">
+        <fieldset>
+          <legend><span class="q-num mono">Question 6/6</span> A test failed once in the last 50 CI runs, and you can't make it fail on your laptop. What do you do first?</legend>
+          <pre class="q-code" lang="en"><code>// playwright.config.ts
+use: { trace: &#x27;retain-on-failure&#x27; },</code></pre>
+          <div class="q-options">
+            <label class="q-option"><input type="radio" name="q6" value="a"> <span class="q-letter mono">A.</span> <span>Delete the test; it isn't worth the time.</span></label>
+            <label class="q-option"><input type="radio" name="q6" value="b"> <span class="q-letter mono">B.</span> <span>Add retries so it stops failing the build.</span></label>
+            <label class="q-option"><input type="radio" name="q6" value="c"> <span class="q-letter mono">C.</span> <span>Increase every timeout in the config.</span></label>
+            <label class="q-option"><input type="radio" name="q6" value="d"> <span class="q-letter mono">D.</span> <span>Open the trace of the failed run, see what the page showed at the failing step, then try to reproduce it with <code>npx playwright test --repeat-each=50</code>.</span></label>
+          </div>
+        </fieldset>
+        <p class="q-actions"><button type="button" class="q-check" hidden>Check answer</button> <span class="q-result" role="status"></span></p>
+        <details class="q-answer">
+          <summary>Show the answer</summary>
+          <p><strong>Answer: D.</strong> The trace keeps every action, network request and page snapshot of the failed run, so you can see the cause instead of guessing it. <code>--repeat-each</code> runs the test many times, to reproduce the failure and later to prove the fix. A retry can stay as a safety net, but a test that only passes on retry is reported as flaky: treat it as a bug to fix, not as a pass.</p>
+        </details>
+      </li>
+      </ol>
+
+      <div class="quiz-score" id="quizScore" hidden>
+        <p class="quiz-score-text" role="status">Answer the questions to see your score.</p>
+        <button type="button" class="q-reset">Start again</button>
+      </div>
+
+      <footer class="article-foot">
+        <p>Have a flaky test of your own that you can't pin down? Write to me at <a href="mailto:me@georgedatcu.com?subject=A%20flaky%20test">me@georgedatcu.com</a>. For locators in more depth, read the <a href="https://qualiadept.eu/en/articles/playwright-selector-guide">Playwright selector guide</a> on QualiAdept.</p>
+        <p class="article-back"><a href="/articles/">Articles</a> <a href="/">Home page</a></p>
+      </footer>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row mono">
+      <span>© <span id="year">2026</span> George Datcu</span>
+      <span class="footer-links"><a href="/privacy/">Privacy</a> <a href="#top">Back to top</a></span>
+    </div>
+  </footer>
+
+  <script src="/script.js" defer></script>
+</body>
+</html>
