@@ -333,6 +333,10 @@ html[lang="ro"] .section h2, html[lang="ro"] .academy h2 { font-size: clamp(1.75
 .quotes figcaption { display: grid; row-gap: 4px; font-size: 15px; }
 .quotes figcaption strong { font-weight: 600; }
 .quote-meta { font-size: 12px; color: var(--page-muted); }
+.quote-translation { font-size: 15px; line-height: 1.5; color: #333; max-width: 62ch; }
+.quote-translation .mono { font-size: 12px; color: var(--page-muted); }
+.quotes-group { font-size: 13px; font-weight: 400; color: var(--page-muted); margin: 0 0 14px; }
+.quotes + .quotes-group, .quotes-note + .quotes-group { margin-top: 56px; }
 .quotes-note { margin-top: 28px; font-size: 15px; color: var(--page-muted); }
 .quotes-more { margin-top: 12px; font-weight: 500; }
 .quotes-more a { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }

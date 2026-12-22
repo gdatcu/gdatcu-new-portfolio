@@ -425,28 +425,50 @@ test.describe('writing', () => {
 });
 
 test.describe('recommendations', () => {
-  const people = ['Kseniia Zakharova', 'George Petre', 'Torben Ralfs', 'Olexandr Krykn', 'Sebastian Toader'];
-  for (const [path, lang, more] of [['/', 'en', 'All recommendations on LinkedIn'], ['/ro/', 'ro', 'Toate recomandările, pe LinkedIn']]) {
-    test(`shows five quotes with who wrote them, between About and Writing (${path})`, async ({ page }) => {
+  const colleagues = ['Kseniia Zakharova', 'George Petre', 'Torben Ralfs', 'Olexandr Krykn', 'Sebastian Toader'];
+  const students = ['Alin Tcaciuc', 'Alexandru Timofte', 'Gina Burcea', 'Cristian Trif', 'Marius Cimpianu', 'Tudor Itu', 'Denisa Hodișan'];
+  const POST = 'https://www.linkedin.com/posts/georgedatcu_testareautomata-qaautomation-delamanuallaautomat-ugcPost-7377061489418989569-BFxs/';
+  for (const [path, lang, more, post, student] of [
+    ['/', 'en', 'All recommendations on LinkedIn', 'Student comments on LinkedIn', /^Former student · 20\d\d$/],
+    ['/ro/', 'ro', 'Toate recomandările, pe LinkedIn', 'Comentariile cursanților, pe LinkedIn', /^Fost(ă)? cursant(ă)? · 20\d\d$/],
+  ]) {
+    test(`colleagues and former students, with who wrote each quote, between About and Writing (${path})`, async ({ page }) => {
       await page.goto(path);
       const ids = await page.locator('main > section[id]').evaluateAll((s) => s.map((e) => e.id));
       expect(ids.indexOf('recommendations'), 'right after About').toBe(ids.indexOf('about') + 1);
       expect(ids.indexOf('writing'), 'right before Writing').toBe(ids.indexOf('recommendations') + 1);
-      const items = page.locator('#recommendations .quotes li');
-      await expect(items).toHaveCount(people.length);
-      for (let i = 0; i < people.length; i++) {
-        await expect(items.nth(i).locator('blockquote')).toContainText(/“.{40,}”/);
-        await expect(items.nth(i).locator('figcaption strong')).toHaveText(people[i]);
-        await expect(items.nth(i).locator('.quote-meta')).toContainText(/ · 20\d\d$/);
+      const col = page.locator('#recommendations .quotes.colleagues li');
+      await expect(col).toHaveCount(colleagues.length);
+      for (let i = 0; i < colleagues.length; i++) {
+        await expect(col.nth(i).locator('blockquote')).toContainText(/“.{40,}”/);
+        await expect(col.nth(i).locator('figcaption strong')).toHaveText(colleagues[i]);
+        await expect(col.nth(i).locator('.quote-meta')).toContainText(/ · 20\d\d$/);
         // quotes stay in the words they were written in, so the Romanian page marks them as English
-        if (lang === 'ro') await expect(items.nth(i).locator('blockquote')).toHaveAttribute('lang', 'en');
+        if (lang === 'ro') await expect(col.nth(i).locator('blockquote')).toHaveAttribute('lang', 'en');
+      }
+      // students wrote in Romanian: the English page shows the original, marked as Romanian, and a translation
+      const stu = page.locator('#recommendations .quotes.students li');
+      await expect(stu).toHaveCount(students.length);
+      for (let i = 0; i < students.length; i++) {
+        await expect(stu.nth(i).locator('blockquote')).toContainText(/“.{40,}”/);
+        await expect(stu.nth(i).locator('figcaption strong')).toHaveText(students[i]);
+        await expect(stu.nth(i).locator('.quote-meta')).toHaveText(student);
+        if (lang === 'en') {
+          await expect(stu.nth(i).locator('blockquote')).toHaveAttribute('lang', 'ro');
+          await expect(stu.nth(i).locator('.quote-translation')).toHaveText(/^Translation: “.{40,}”$/);
+        } else {
+          await expect(stu.nth(i).locator('.quote-translation')).toHaveCount(0);
+        }
       }
       // the case studies name no client, so neither do the quotes
       await expect(page.locator('#recommendations')).not.toContainText(/Deutsche|Bank/i);
-      if (lang === 'ro') await expect(page.locator('#recommendations .quotes-note')).toContainText('în engleză');
-      const link = page.locator('#recommendations .quotes-more a');
-      await expect(link).toHaveText(more);
-      await expect(link).toHaveAttribute('href', 'https://www.linkedin.com/in/georgedatcu/details/recommendations/');
+      await expect(page.locator('#recommendations .quotes-note')).toContainText(lang === 'ro' ? 'în engleză' : 'my translation');
+      const links = page.locator('#recommendations .quotes-more a');
+      await expect(links).toHaveCount(2);
+      await expect(links.nth(0)).toHaveText(more);
+      await expect(links.nth(0)).toHaveAttribute('href', 'https://www.linkedin.com/in/georgedatcu/details/recommendations/');
+      await expect(links.nth(1)).toHaveText(post);
+      await expect(links.nth(1)).toHaveAttribute('href', POST);
     });
   }
 });
