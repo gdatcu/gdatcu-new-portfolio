@@ -112,6 +112,35 @@ Lighthouse). No cookies, no storage, no IP addresses, no third parties, so no co
 - Tested in CI by `tests/stats.test.sh` with PHP's built-in server: counting, refused events, other
   origins, robots, no IP stored, report key.
 
+### Daily report (email + private GitHub repo)
+
+`stats/daily.php` runs once a day on the server (cPanel cron), not on GitHub, because the host's
+bot check sometimes blocks GitHub's runners. For the previous day it:
+
+1. copies the month's data file to `data/YYYY-MM.json` in the private repo `gdatcu/georgedatcu-stats`;
+2. closes the previous "Visits on …" issue there and opens a new one with the day's table;
+3. emails the same report, with the link to the full report (key included).
+
+Settings, in `/home/zzspggvd/georgedatcu-stats/` (never in this public repo):
+
+- `daily-config.json`: `{"email": "<address>", "github_repo": "gdatcu/georgedatcu-stats"}`
+- `github-token.txt`: a fine-grained token for that one repository only (Contents and Issues:
+  read and write). When it expires, the email says "GitHub update FAILED"; the email itself still
+  arrives. Without the token file the script only sends the email.
+
+Cron job (cPanel → Cron Jobs, once a day at 07:00):
+
+```
+php /home/zzspggvd/public_html/stats/daily.php >> /home/zzspggvd/georgedatcu-stats/daily.log 2>&1
+```
+
+To resend a day: `php stats/daily.php 2026-12-22`. The web server refuses `daily.php` (404 from the
+script, 403 from `stats/.htaccess`). Tested in CI with `STATS_DRY_RUN=1`: address, subject, EN/RO
+table, referrers, last 7 days, issue table, report link, token never printed, stops without settings.
+
+GitHub does not email you about issues you open yourself (the token acts as you), so the email is
+the notification and the issues are the archive you can scroll back through.
+
 ## Writing section
 
 "Writing" / "Articole" (between About and Contact) lists five articles and links to them; it does
