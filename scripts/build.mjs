@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
-const PAGES = ['index.html', 'ro/index.html', '404.html'];
+const PAGES = ['index.html', 'ro/index.html', '404.html', 'articles/index.html', 'articles/what-i-look-for-in-qa-and-java-candidates/index.html'];
 const LINK = /<link rel="stylesheet" href="\/?styles\.css(?:\?v=[^"]*)?">/;
 
 // Font URLs are relative to the stylesheet; inside /ro/ and the 404 page they must be absolute

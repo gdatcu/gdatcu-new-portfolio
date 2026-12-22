@@ -88,7 +88,7 @@ test.describe('home page', () => {
     test.skip(!LIVE || isMobile, 'checked against the live site (after each deploy and every morning), once per run');
     test.setTimeout(180_000);
     const urls = new Set();
-    for (const path of ['/', '/ro/']) {
+    for (const path of ['/', '/ro/', '/articles/', ARTICLE]) {
       await page.goto(path, { waitUntil: 'networkidle' });
       for (const u of await page.locator('a[href^="http"]').evaluateAll((l) => l.map((a) => a.href))) urls.add(u);
     }
@@ -288,6 +288,7 @@ test.describe('Romanian page', () => {
     await expect(page).toHaveTitle(/^George Datcu — Inginer QA Automation/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://georgedatcu.com/ro/');
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ro_RO');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://georgedatcu.com/og-image-ro.jpg');
     for (const p of ['/', '/ro/']) {
       await page.goto(p);
       await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', 'https://georgedatcu.com/');
@@ -404,22 +405,26 @@ test.describe('writing', () => {
       for (let i = 0; i < 5; i++) {
         await expect(items.nth(i).locator('h3 a')).toBeVisible();
         await expect(items.nth(i).locator('.art-desc')).not.toBeEmpty();
-        await expect(items.nth(i).locator('.art-meta')).toContainText(/\d{4} · \d+ min · (LinkedIn|QualiAdept)/);
+        await expect(items.nth(i).locator('.art-meta')).toContainText(/\d{4} · \d+ min · (QualiAdept|this site|pe acest site)/);
       }
       const hrefs = await items.locator('h3 a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
       for (const href of hrefs) {
-        expect(href, 'articles are linked, not copied').toMatch(/^https:\/\/(www\.linkedin\.com\/pulse\/|qualiadept\.eu\/(en|ro)\/articles\/)/);
+        expect(href, 'articles live on this site or on QualiAdept').toMatch(/^(\/articles\/[a-z0-9-]+\/|https:\/\/qualiadept\.eu\/(en|ro)\/articles\/)/);
         if (href.includes('qualiadept.eu')) expect(href, 'QualiAdept article in the page language').toContain(`/${lang}/articles/`);
       }
-      // the LinkedIn piece exists only in English; the Romanian page says so
-      const linkedin = items.locator('a[href*="linkedin.com"]');
+      // the article on this site exists only in English; the Romanian page says so
+      const own = items.locator('a[href^="/articles/"]');
+      await expect(own).toHaveCount(1);
       if (lang === 'ro') {
-        await expect(linkedin).toHaveAttribute('hreflang', 'en');
-        await expect(linkedin).toHaveAttribute('lang', 'en');
-        await expect(items.filter({ has: page.locator('a[href*="linkedin.com"]') }).locator('.art-meta')).toContainText('în engleză');
+        await expect(own).toHaveAttribute('hreflang', 'en');
+        await expect(own).toHaveAttribute('lang', 'en');
+        await expect(items.filter({ has: page.locator('a[href^="/articles/"]') }).locator('.art-meta')).toContainText('în engleză');
       }
-      await expect(page.locator('#writing .writing-more a')).toHaveText(more);
-      await expect(page.locator('#writing .writing-more a')).toHaveAttribute('href', `https://qualiadept.eu/${lang}/articles/`);
+      const moreLinks = page.locator('#writing .writing-more a');
+      await expect(moreLinks).toHaveCount(2);
+      await expect(moreLinks.nth(0)).toHaveText(more);
+      await expect(moreLinks.nth(0)).toHaveAttribute('href', `https://qualiadept.eu/${lang}/articles/`);
+      await expect(moreLinks.nth(1)).toHaveAttribute('href', '/articles/');
     });
   }
 });
@@ -471,6 +476,83 @@ test.describe('recommendations', () => {
       await expect(links.nth(1)).toHaveAttribute('href', POST);
     });
   }
+});
+
+const ARTICLE = '/articles/what-i-look-for-in-qa-and-java-candidates/';
+const LINKEDIN_ORIGINAL = 'https://www.linkedin.com/pulse/what-i-look-qa-java-candidates-now-market-got-picky-george-datcu-kaigf/';
+
+test.describe('articles on this site', () => {
+  test('the articles page lists the article and links to QualiAdept', async ({ page }) => {
+    await page.goto('/articles/');
+    await expect(page).toHaveTitle('Articles — George Datcu');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://georgedatcu.com/articles/');
+    await expect(page.locator('h1')).toHaveCount(1);
+    const items = page.locator('.articles li');
+    await expect(items).toHaveCount(1);
+    await expect(items.first().locator('h2 a')).toHaveAttribute('href', ARTICLE);
+    await expect(items.first().locator('.art-meta')).toContainText('12 Dec 2026');
+    await expect(page.locator('.writing-more a')).toHaveAttribute('href', 'https://qualiadept.eu/en/articles/');
+    await expect(page.getByRole('link', { name: 'George Datcu' }).first()).toHaveAttribute('href', '/');
+  });
+
+  test('the article page has its own address, the full text and the LinkedIn original', async ({ page }) => {
+    await page.goto(ARTICLE);
+    await expect(page).toHaveTitle(/^What I Look for in QA and Java Candidates Now That the Market Got Picky — George Datcu$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://georgedatcu.com${ARTICLE}`);
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{80,}/);
+    const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(ld['@type']).toBe('Article');
+    expect(ld.datePublished).toBe('2026-12-12');
+    expect(ld.author.name).toBe('George Datcu');
+    await expect(page.locator('h1')).toHaveText('What I Look for in QA and Java Candidates Now That the Market Got Picky');
+    await expect(page.locator('.article-meta a')).toHaveAttribute('href', LINKEDIN_ORIGINAL);
+    // every section of the original is here, in order
+    await expect(page.locator('.prose h2')).toHaveText(['What the data says, in three lines', 'What doesn’t impress anymore', 'What I look for now',
+      'The questions I ask', 'How to prepare in two hours', 'For hiring teams', 'Key takeaways', 'Conclusion', 'Sources']);
+    await expect(page.locator('.prose .sources li')).toHaveCount(5);
+    const hrefs = await page.locator('.prose a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+    expect(hrefs.length).toBeGreaterThanOrEqual(10);
+    for (const h of hrefs) expect(h, 'links in the article go to full https addresses').toMatch(/^https:\/\//);
+    expect(hrefs.filter((h) => h.includes('lms.qualiadept.eu')), 'QualiAdept links use the main domain').toEqual([]);
+    await expect(page.locator('.article-back a')).toHaveText(['All articles', 'Home page']);
+  });
+
+  for (const path of ['/articles/', ARTICLE]) {
+    test(`loads cleanly, is styled and passes axe (${path})`, async ({ page }) => {
+      const problems = [];
+      page.on('pageerror', (e) => problems.push(`script error: ${e.message}`));
+      page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
+      page.on('requestfailed', (r) => problems.push(`failed: ${r.url()}`));
+      await page.addInitScript(() => {
+        window.__csp = [];
+        document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+      });
+      await page.goto(path, { waitUntil: 'networkidle' });
+      expect(problems).toEqual([]);
+      expect(await page.evaluate(() => window.__csp)).toEqual([]);
+      expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Archivo');
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+      const third = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((u) => new URL(u).origin !== location.origin));
+      expect(third, 'no third-party requests').toEqual([]);
+    });
+  }
+});
+
+test.describe('not counting the owner’s visits', () => {
+  test('?nocount turns counting off in this browser, ?count turns it back on', async ({ page }) => {
+    await page.goto('/?nocount');
+    await expect(page.locator('.nocount-note')).toHaveText('Visits from this browser are no longer counted. Open ?count to count them again.');
+    expect(await page.evaluate(() => localStorage.getItem('gd-nocount'))).toBe('1');
+    expect(new URL(page.url()).search, 'the switch is removed from the address bar').toBe('');
+    await page.goto('/ro/');
+    await expect(page.locator('.nocount-note')).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('gd-nocount')), 'the flag stays for the next visits').toBe('1');
+    await page.goto('/ro/?count');
+    await expect(page.locator('.nocount-note')).toHaveText('Vizitele din acest browser sunt numărate din nou.');
+    expect(await page.evaluate(() => localStorage.getItem('gd-nocount'))).toBeNull();
+  });
 });
 
 test.describe('services', () => {
@@ -609,6 +691,7 @@ test.describe('site files', () => {
     expect(sitemap.status).toBe(200);
     expect(sitemap.text).toContain('<loc>https://georgedatcu.com/</loc>');
     expect(sitemap.text).toContain('<loc>https://georgedatcu.com/ro/</loc>');
+    expect(sitemap.text).toContain(`<loc>https://georgedatcu.com${ARTICLE}</loc>`);
     expect(sitemap.text).toContain('hreflang="ro"');
   });
 

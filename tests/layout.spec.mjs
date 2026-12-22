@@ -95,3 +95,29 @@ for (const path of PAGES) {
     });
   });
 }
+
+// Article pages: no pipeline results, no phone menu, mostly long text and links
+for (const path of ['/articles/', '/articles/what-i-look-for-in-qa-and-java-candidates/']) {
+  test.describe(`layout ${path}`, () => {
+    test('every width from 320 to 1440 px', async ({ page }) => {
+      test.setTimeout(180_000);
+      await open(page, path, { quality: 'missing' });
+      expect(await problemsAt(page, SWEEP)).toEqual([]);
+    });
+
+    test('text about 40% longer (pseudo-localization)', async ({ page }) => {
+      test.setTimeout(90_000);
+      await open(page, path, { quality: 'missing' });
+      await page.evaluate(pseudoLocalize);
+      expect(await problemsAt(page, [320, 390, 768, 1280])).toEqual([]);
+    });
+
+    test('reflow at 200% and 400% zoom, and user text spacing (WCAG 1.4.10, 1.4.12)', async ({ page }) => {
+      await open(page, path, { width: 640, height: 360, quality: 'missing' });
+      const found = [...(await problemsAt(page, [640], 360)), ...(await problemsAt(page, [320], 256))];
+      await page.addStyleTag({ content: TEXT_SPACING_CSS });
+      found.push(...(await problemsAt(page, [320, 768, 1280])));
+      expect(found).toEqual([]);
+    });
+  });
+}
