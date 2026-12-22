@@ -356,7 +356,9 @@ html[lang="ro"] .section h2, html[lang="ro"] .academy h2 { font-size: clamp(1.75
 .prose { max-width: 42rem; font-size: 18px; line-height: 1.65; border-top: 2px solid var(--page-ink); padding-top: 32px; }
 .prose h2 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.2; letter-spacing: -0.02em; margin: 48px 0 14px; }
 .prose p, .prose ul { margin: 0 0 18px; }
-.prose ul { padding-left: 1.25em; }
+.prose ul, .prose ol { padding-left: 1.25em; }
+.prose ol { margin: 0 0 18px; }
+.prose blockquote { margin: 0 0 18px; padding: 2px 0 2px 18px; border-left: 3px solid var(--page-signal); }
 .prose li { margin-bottom: 10px; }
 .prose .mono { font-size: 0.9em; overflow-wrap: anywhere; }
 .prose .sources { font-size: 15px; line-height: 1.55; }

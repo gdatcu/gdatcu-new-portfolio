@@ -136,6 +136,10 @@ The first one, `what-i-look-for-in-qa-and-java-candidates`, is the LinkedIn arti
 copied word for word; its page says where it was first published and links there. The canonical
 address is the copy on this site. The Writing section on both home pages links to it.
 
+Romanian articles live under `/ro/articles/<slug>/` (`lang="ro"`, Romanian header and footer,
+`og-image-ro.jpg`), listed on `/ro/articles/`. Both lists show every article and mark the ones in the
+other language. The first is `plan-istqb-ctfl-30-zile`, the LinkedIn article of 5 Dec 2026.
+
 To add an article: copy the article folder, change the text and the `<head>` (title, description,
 canonical, `og:url`, JSON-LD), add it to `articles/index.html`, `sitemap.xml`, the `PAGES` list in
 `scripts/build.mjs` and the cache-busting lines in the deploy workflow. Tested: canonical, JSON-LD,

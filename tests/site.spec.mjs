@@ -88,7 +88,7 @@ test.describe('home page', () => {
     test.skip(!LIVE || isMobile, 'checked against the live site (after each deploy and every morning), once per run');
     test.setTimeout(180_000);
     const urls = new Set();
-    for (const path of ['/', '/ro/', '/articles/', ARTICLE]) {
+    for (const path of ['/', '/ro/', '/articles/', ARTICLE, '/ro/articles/', ARTICLE_RO]) {
       await page.goto(path, { waitUntil: 'networkidle' });
       for (const u of await page.locator('a[href^="http"]').evaluateAll((l) => l.map((a) => a.href))) urls.add(u);
     }
@@ -437,7 +437,7 @@ test.describe('writing', () => {
       await expect(moreLinks).toHaveCount(2);
       await expect(moreLinks.nth(0)).toHaveText(more);
       await expect(moreLinks.nth(0)).toHaveAttribute('href', `https://qualiadept.eu/${lang}/articles/`);
-      await expect(moreLinks.nth(1)).toHaveAttribute('href', '/articles/');
+      await expect(moreLinks.nth(1)).toHaveAttribute('href', lang === 'ro' ? '/ro/articles/' : '/articles/');
     });
   }
 });
@@ -493,19 +493,66 @@ test.describe('recommendations', () => {
 
 const ARTICLE = '/articles/what-i-look-for-in-qa-and-java-candidates/';
 const LINKEDIN_ORIGINAL = 'https://www.linkedin.com/pulse/what-i-look-qa-java-candidates-now-market-got-picky-george-datcu-kaigf/';
+const ARTICLE_RO = '/ro/articles/plan-istqb-ctfl-30-zile/';
+const LINKEDIN_ORIGINAL_RO = 'https://www.linkedin.com/pulse/cum-treci-examenul-istqb-ctfl-v40-din-prima-plan-de-studiu-datcu-cjuxe/';
 
 test.describe('articles on this site', () => {
-  test('the articles page lists the article and links to QualiAdept', async ({ page }) => {
+  test('the articles page lists both articles, marks the Romanian one, and links to QualiAdept', async ({ page }) => {
     await page.goto('/articles/');
     await expect(page).toHaveTitle('Articles — George Datcu');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://georgedatcu.com/articles/');
+    await expect(page.locator('link[hreflang="ro"]')).toHaveAttribute('href', 'https://georgedatcu.com/ro/articles/');
     await expect(page.locator('h1')).toHaveCount(1);
     const items = page.locator('.articles li');
-    await expect(items).toHaveCount(1);
+    await expect(items).toHaveCount(2);
     await expect(items.first().locator('h2 a')).toHaveAttribute('href', ARTICLE);
     await expect(items.first().locator('.art-meta')).toContainText('12 Dec 2026');
+    await expect(items.nth(1).locator('h2 a')).toHaveAttribute('href', ARTICLE_RO);
+    await expect(items.nth(1).locator('h2 a')).toHaveAttribute('lang', 'ro');
+    await expect(items.nth(1).locator('.art-meta')).toContainText('in Romanian');
     await expect(page.locator('.writing-more a')).toHaveAttribute('href', 'https://qualiadept.eu/en/articles/');
+    await expect(page.locator('.page-nav a[lang="ro"]')).toHaveAttribute('href', '/ro/articles/');
     await expect(page.getByRole('link', { name: 'George Datcu' }).first()).toHaveAttribute('href', '/');
+  });
+
+  test('the Romanian articles page lists both articles and marks the English one', async ({ page }) => {
+    await page.goto('/ro/articles/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://georgedatcu.com/ro/articles/');
+    await expect(page.locator('h1')).toHaveCount(1);
+    const items = page.locator('.articles li');
+    await expect(items).toHaveCount(2);
+    await expect(items.first().locator('h2 a')).toHaveAttribute('href', ARTICLE_RO);
+    await expect(items.nth(1).locator('h2 a')).toHaveAttribute('href', ARTICLE);
+    await expect(items.nth(1).locator('h2 a')).toHaveAttribute('lang', 'en');
+    await expect(items.nth(1).locator('.art-meta')).toContainText('în engleză');
+    await expect(page.locator('.writing-more a')).toHaveAttribute('href', 'https://qualiadept.eu/ro/articles/');
+    await expect(page.getByRole('link', { name: 'George Datcu' }).first()).toHaveAttribute('href', '/ro/');
+    await expect(page.getByRole('link', { name: 'Sari la conținut' })).toHaveAttribute('href', '#main');
+  });
+
+  test('the Romanian article has its own address, the full text and the LinkedIn original', async ({ page }) => {
+    await page.goto(ARTICLE_RO);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
+    await expect(page).toHaveTitle('Cum treci examenul ISTQB CTFL v4.0 din prima: plan de studiu pe 30 de zile — George Datcu');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://georgedatcu.com${ARTICLE_RO}`);
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ro_RO');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://georgedatcu.com/og-image-ro.jpg');
+    const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(ld['@type']).toBe('Article');
+    expect(ld.inLanguage).toBe('ro');
+    expect(ld.datePublished).toBe('2026-12-05');
+    await expect(page.locator('.article-meta a')).toHaveAttribute('href', LINKEDIN_ORIGINAL_RO);
+    await expect(page.locator('.prose h2')).toHaveText(['1. Unde sunt punctele la ISTQB CTFL v4.0', '2. Planul în 4 sprinturi (60–90 min/zi)',
+      '3. Tratează-ți greșelile ca pe niște bug-uri', 'Resurse 100% gratuite pe platforma QualiAdept LMS']);
+    // the exam distribution adds up to 40 questions
+    const counts = await page.locator('.prose h2:first-of-type ~ ul').first().locator('li').evaluateAll((l) => l.map((li) => Number(li.textContent.match(/(\d+) întrebări/)[1])));
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(40);
+    const hrefs = await page.locator('.prose a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+    expect(hrefs.length).toBe(4);
+    for (const h of hrefs) expect(h).toMatch(/^https:\/\//);
+    expect(hrefs.filter((h) => h.includes('lms.qualiadept.eu')), 'QualiAdept links use the main domain').toEqual([]);
+    await expect(page.locator('.article-back a')).toHaveText(['Toate articolele', 'Pagina principală']);
   });
 
   test('the article page has its own address, the full text and the LinkedIn original', async ({ page }) => {
@@ -531,7 +578,7 @@ test.describe('articles on this site', () => {
     await expect(page.locator('.article-back a')).toHaveText(['All articles', 'Home page']);
   });
 
-  for (const path of ['/articles/', ARTICLE]) {
+  for (const path of ['/articles/', ARTICLE, '/ro/articles/', ARTICLE_RO]) {
     test(`loads cleanly, is styled and passes axe (${path})`, async ({ page }) => {
       const problems = [];
       page.on('pageerror', (e) => problems.push(`script error: ${e.message}`));
@@ -705,6 +752,7 @@ test.describe('site files', () => {
     expect(sitemap.text).toContain('<loc>https://georgedatcu.com/</loc>');
     expect(sitemap.text).toContain('<loc>https://georgedatcu.com/ro/</loc>');
     expect(sitemap.text).toContain(`<loc>https://georgedatcu.com${ARTICLE}</loc>`);
+    expect(sitemap.text).toContain(`<loc>https://georgedatcu.com${ARTICLE_RO}</loc>`);
     expect(sitemap.text).toContain('hreflang="ro"');
   });
 
