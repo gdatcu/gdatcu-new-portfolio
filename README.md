@@ -150,11 +150,18 @@ list in both `index.html` files. Tested: five items, links out, language, "all a
 
 ## Recommendations section
 
-"Recommendations" / "Recomandări" (between About and Writing) quotes five LinkedIn recommendations,
-copied word for word and only shortened (a cut is marked with …). The Romanian page keeps them in
-English (`lang="en"`) and says so. No client or employer names, same as the case studies. To change
-them, edit the `quotes` list in both `index.html` files and the `people` list in
-`tests/site.spec.mjs`. Tested: order of sections, five quotes, names, language, no client names, link.
+"Recommendations" / "Recomandări" (between About and Writing) has two groups, copied word for word
+and only shortened (a cut is marked with … or […]):
+
+- Colleagues: five LinkedIn recommendations, in English. The Romanian page keeps them in English
+  (`lang="en"`) and says so.
+- Former students: seven comments on a LinkedIn post, in Romanian, spelling kept as written. The
+  English page shows the original (`lang="ro"`) with "Translation:" under it.
+
+No client or employer names, same as the case studies. To change them, edit the `quotes colleagues`
+/ `quotes students` lists in both `index.html` files and the `colleagues` / `students` lists in
+`tests/site.spec.mjs`. Tested: order of sections, quotes and names, language, translations, no
+client names, both links.
 
 ## Booking link
 
