@@ -88,7 +88,7 @@ test.describe('home page', () => {
     test.skip(!LIVE || isMobile, 'checked against the live site (after each deploy and every morning), once per run');
     test.setTimeout(180_000);
     const urls = new Set();
-    for (const path of ['/', '/ro/', '/articles/', ARTICLE, '/ro/articles/', ARTICLE_RO]) {
+    for (const path of ['/', '/ro/', ...SUBPAGES]) {
       await page.goto(path, { waitUntil: 'networkidle' });
       for (const u of await page.locator('a[href^="http"]').evaluateAll((l) => l.map((a) => a.href))) urls.add(u);
     }
@@ -422,17 +422,14 @@ test.describe('writing', () => {
       }
       const hrefs = await items.locator('h3 a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
       for (const href of hrefs) {
-        expect(href, 'articles live on this site or on QualiAdept').toMatch(/^(\/articles\/[a-z0-9-]+\/|https:\/\/qualiadept\.eu\/(en|ro)\/articles\/)/);
+        expect(href, 'articles live on this site or on QualiAdept').toMatch(/^((\/ro)?\/articles\/[a-z0-9-]+\/|https:\/\/qualiadept\.eu\/(en|ro)\/articles\/)/);
         if (href.includes('qualiadept.eu')) expect(href, 'QualiAdept article in the page language').toContain(`/${lang}/articles/`);
       }
-      // the article on this site exists only in English; the Romanian page says so
-      const own = items.locator('a[href^="/articles/"]');
+      // the article on this site, in the page's language
+      const own = items.locator(`a[href^="${lang === 'ro' ? '/ro' : ''}/articles/"]`);
       await expect(own).toHaveCount(1);
-      if (lang === 'ro') {
-        await expect(own).toHaveAttribute('hreflang', 'en');
-        await expect(own).toHaveAttribute('lang', 'en');
-        await expect(items.filter({ has: page.locator('a[href^="/articles/"]') }).locator('.art-meta')).toContainText('în engleză');
-      }
+      await expect(own).toHaveAttribute('href', lang === 'ro' ? ARTICLE_RO_INTERVIEW : ARTICLE);
+      await expect(own).not.toHaveAttribute('lang', /.+/);
       const moreLinks = page.locator('#writing .writing-more a');
       await expect(moreLinks).toHaveCount(2);
       await expect(moreLinks.nth(0)).toHaveText(more);
@@ -495,9 +492,18 @@ const ARTICLE = '/articles/what-i-look-for-in-qa-and-java-candidates/';
 const LINKEDIN_ORIGINAL = 'https://www.linkedin.com/pulse/what-i-look-qa-java-candidates-now-market-got-picky-george-datcu-kaigf/';
 const ARTICLE_RO = '/ro/articles/plan-istqb-ctfl-30-zile/';
 const LINKEDIN_ORIGINAL_RO = 'https://www.linkedin.com/pulse/cum-treci-examenul-istqb-ctfl-v40-din-prima-plan-de-studiu-datcu-cjuxe/';
+// Translations: the interview article in Romanian, the ISTQB plan in English
+const ARTICLE_RO_INTERVIEW = '/ro/articles/ce-caut-la-candidatii-qa-si-java/';
+const ARTICLE_ISTQB_EN = '/articles/istqb-ctfl-30-day-plan/';
+const PRIVACY = '/privacy/';
+const PRIVACY_RO = '/ro/confidentialitate/';
+// Every page apart from the two home pages
+const SUBPAGES = ['/articles/', ARTICLE, ARTICLE_ISTQB_EN, '/ro/articles/', ARTICLE_RO, ARTICLE_RO_INTERVIEW, PRIVACY, PRIVACY_RO];
+// [English page, Romanian page]
+const PAIRS = [['/articles/', '/ro/articles/'], [ARTICLE, ARTICLE_RO_INTERVIEW], [ARTICLE_ISTQB_EN, ARTICLE_RO], [PRIVACY, PRIVACY_RO]];
 
 test.describe('articles on this site', () => {
-  test('the articles page lists both articles, marks the Romanian one, and links to QualiAdept', async ({ page }) => {
+  test('the articles page lists both articles in English, newest first, and links to QualiAdept', async ({ page }) => {
     await page.goto('/articles/');
     await expect(page).toHaveTitle('Articles — George Datcu');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://georgedatcu.com/articles/');
@@ -505,31 +511,69 @@ test.describe('articles on this site', () => {
     await expect(page.locator('h1')).toHaveCount(1);
     const items = page.locator('.articles li');
     await expect(items).toHaveCount(2);
-    await expect(items.first().locator('h2 a')).toHaveAttribute('href', ARTICLE);
+    expect(await items.locator('h2 a').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual([ARTICLE, ARTICLE_ISTQB_EN]);
     await expect(items.first().locator('.art-meta')).toContainText('12 Dec 2026');
-    await expect(items.nth(1).locator('h2 a')).toHaveAttribute('href', ARTICLE_RO);
-    await expect(items.nth(1).locator('h2 a')).toHaveAttribute('lang', 'ro');
-    await expect(items.nth(1).locator('.art-meta')).toContainText('in Romanian');
+    await expect(items.nth(1).locator('.art-meta')).toContainText('5 Dec 2026 · 4 min · translated from Romanian');
+    await expect(items.locator('h2 a[lang]')).toHaveCount(0);
     await expect(page.locator('.writing-more a')).toHaveAttribute('href', 'https://qualiadept.eu/en/articles/');
     await expect(page.locator('.page-nav a[lang="ro"]')).toHaveAttribute('href', '/ro/articles/');
     await expect(page.getByRole('link', { name: 'George Datcu' }).first()).toHaveAttribute('href', '/');
   });
 
-  test('the Romanian articles page lists both articles and marks the English one', async ({ page }) => {
+  test('the Romanian articles page lists both articles in Romanian, newest first', async ({ page }) => {
     await page.goto('/ro/articles/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://georgedatcu.com/ro/articles/');
     await expect(page.locator('h1')).toHaveCount(1);
     const items = page.locator('.articles li');
     await expect(items).toHaveCount(2);
-    await expect(items.first().locator('h2 a')).toHaveAttribute('href', ARTICLE_RO);
-    await expect(items.nth(1).locator('h2 a')).toHaveAttribute('href', ARTICLE);
-    await expect(items.nth(1).locator('h2 a')).toHaveAttribute('lang', 'en');
-    await expect(items.nth(1).locator('.art-meta')).toContainText('în engleză');
+    expect(await items.locator('h2 a').evaluateAll((l) => l.map((a) => a.getAttribute('href')))).toEqual([ARTICLE_RO_INTERVIEW, ARTICLE_RO]);
+    await expect(items.first().locator('.art-meta')).toContainText('12 dec. 2026 · 5 min · tradus din engleză');
+    await expect(items.locator('h2 a[lang]')).toHaveCount(0);
     await expect(page.locator('.writing-more a')).toHaveAttribute('href', 'https://qualiadept.eu/ro/articles/');
     await expect(page.getByRole('link', { name: 'George Datcu' }).first()).toHaveAttribute('href', '/ro/');
     await expect(page.getByRole('link', { name: 'Sari la conținut' })).toHaveAttribute('href', '#main');
   });
+
+  for (const [en, ro] of PAIRS) {
+    test(`${en} and ${ro} point to each other for search engines and readers`, async ({ page }) => {
+      for (const [path, lang, other, otherLang] of [[en, 'en', ro, 'ro'], [ro, 'ro', en, 'en']]) {
+        await page.goto(path);
+        await expect(page.locator('html')).toHaveAttribute('lang', lang);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://georgedatcu.com${path}`);
+        await expect(page.locator(`link[rel="alternate"][hreflang="${lang}"]`)).toHaveAttribute('href', `https://georgedatcu.com${path}`);
+        await expect(page.locator(`link[rel="alternate"][hreflang="${otherLang}"]`)).toHaveAttribute('href', `https://georgedatcu.com${other}`);
+        const sw = page.locator(`.page-nav a[hreflang="${otherLang}"]`);
+        await expect(sw).toHaveAttribute('href', other);
+        await expect(sw).toHaveText(otherLang === 'ro' ? 'Română' : 'English');
+      }
+    });
+  }
+
+  for (const [original, translation, word] of [[ARTICLE, ARTICLE_RO_INTERVIEW, 'tradus'], [ARTICLE_RO, ARTICLE_ISTQB_EN, 'translated']]) {
+    test(`the translation ${translation} keeps every section, list item and link of the original`, async ({ page }) => {
+      const shape = async (path) => {
+        await page.goto(path);
+        return page.locator('.prose').evaluate((p) => ({
+          h2: p.querySelectorAll('h2').length, li: p.querySelectorAll('li').length,
+          links: p.querySelectorAll('a').length, paragraphs: p.querySelectorAll('p').length,
+          hosts: [...p.querySelectorAll('a')].map((a) => new URL(a.href).hostname),
+        }));
+      };
+      const a = await shape(original);
+      const b = await shape(translation);
+      expect(b).toEqual(a);
+      await expect(page.locator('.article-meta')).toContainText(word);
+      const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+      expect(ld.translationOfWork.url).toBe(`https://georgedatcu.com${original}`);
+      const hrefs = await page.locator('.prose a').evaluateAll((l) => l.map((x) => x.getAttribute('href')));
+      for (const h of hrefs) expect(h, 'links in the article go to full https addresses').toMatch(/^https:\/\//);
+      const qa = hrefs.filter((h) => h.startsWith('https://qualiadept.eu/'));
+      const lang = translation.startsWith('/ro/') ? 'ro' : 'en';
+      // QualiAdept links go to the version in the page's language (the one "English version" link aside)
+      expect(qa.filter((h) => !h.includes(`/${lang}/`)).length, 'QualiAdept links in the page language').toBeLessThanOrEqual(1);
+    });
+  }
 
   test('the Romanian article has its own address, the full text and the LinkedIn original', async ({ page }) => {
     await page.goto(ARTICLE_RO);
@@ -578,7 +622,7 @@ test.describe('articles on this site', () => {
     await expect(page.locator('.article-back a')).toHaveText(['All articles', 'Home page']);
   });
 
-  for (const path of ['/articles/', ARTICLE, '/ro/articles/', ARTICLE_RO]) {
+  for (const path of SUBPAGES) {
     test(`loads cleanly, is styled and passes axe (${path})`, async ({ page }) => {
       const problems = [];
       page.on('pageerror', (e) => problems.push(`script error: ${e.message}`));
@@ -598,6 +642,43 @@ test.describe('articles on this site', () => {
       expect(third, 'no third-party requests').toEqual([]);
     });
   }
+});
+
+test.describe('privacy', () => {
+  for (const [path, lang, h1, words] of [[PRIVACY, 'en', 'What this site records', ['IP addresses', 'cookies', 'Hostico', 'Cal.com', '?nocount']],
+    [PRIVACY_RO, 'ro', 'Ce înregistrează site-ul', ['adrese IP', 'cookie-uri', 'Hostico', 'Cal.com', '?nocount']]]) {
+    test(`says what is counted, what is not, and who to ask (${path})`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('h1')).toContainText(h1);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{80,}/);
+      const text = await page.locator('main').innerText();
+      for (const w of words) expect(text).toContain(w);
+      await expect(page.locator('.prose a[href^="mailto:me@georgedatcu.com"]')).toHaveCount(1);
+      await expect(page.locator('.prose a[href="https://cal.com/privacy"]')).toHaveCount(1);
+      await expect(page.locator('.site-footer a[aria-current="page"]')).toHaveAttribute('href', path);
+    });
+  }
+
+  test('every page links to the privacy page in its own language, in the footer', async ({ page }) => {
+    for (const path of ['/', '/ro/', ...SUBPAGES]) {
+      await page.goto(path);
+      const ro = path.startsWith('/ro/');
+      const link = page.locator('.site-footer .footer-links a').first();
+      await expect(link, path).toHaveAttribute('href', ro ? PRIVACY_RO : PRIVACY);
+      await expect(link, path).toHaveText(ro ? 'Confidențialitate' : 'Privacy');
+      await expect(page.locator('.site-footer a[href="#top"]'), path).toHaveCount(1);
+    }
+  });
+
+  test('the counter really stores no IP address or browser details (what the page promises)', async () => {
+    const hit = fs.readFileSync('stats/hit.php', 'utf8');
+    expect(hit).not.toMatch(/REMOTE_ADDR|X_FORWARDED_FOR/);
+    expect(hit).not.toMatch(/setcookie/i);
+    // the user agent is only read to skip robots, never written
+    expect(hit.match(/\$ua\b/g).length).toBe(3);
+  });
 });
 
 test.describe('not counting the owner’s visits', () => {
@@ -752,7 +833,7 @@ test.describe('site files', () => {
     expect(sitemap.text).toContain('<loc>https://georgedatcu.com/</loc>');
     expect(sitemap.text).toContain('<loc>https://georgedatcu.com/ro/</loc>');
     expect(sitemap.text).toContain(`<loc>https://georgedatcu.com${ARTICLE}</loc>`);
-    expect(sitemap.text).toContain(`<loc>https://georgedatcu.com${ARTICLE_RO}</loc>`);
+    for (const p of SUBPAGES) expect(sitemap.text).toContain(`<loc>https://georgedatcu.com${p}</loc>`);
     expect(sitemap.text).toContain('hreflang="ro"');
   });
 

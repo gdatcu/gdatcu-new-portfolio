@@ -11,6 +11,7 @@ function lighthouse(file) {
   const c = r.categories;
   const a = r.audits;
   return {
+    path: new URL(r.requestedUrl || r.finalDisplayedUrl || 'http://x/').pathname,
     performance: pct(c.performance?.score),
     accessibility: pct(c.accessibility?.score),
     bestPractices: pct(c['best-practices']?.score),
@@ -53,7 +54,13 @@ const mobile = mobileRuns[Math.floor(mobileRuns.length / 2)];
 const desktop = lighthouse('reports/lighthouse-desktop.json');
 const roMobile = fs.existsSync('reports/lighthouse-ro-mobile.json') ? lighthouse('reports/lighthouse-ro-mobile.json') : null;
 if (!roMobile) failures.push('no Lighthouse run for the Romanian page');
-for (const [name, res] of [['mobile', mobile], ['desktop', desktop], ...(roMobile ? [['Romanian page mobile', roMobile]] : [])]) {
+// Every other page (articles, privacy), measured once on mobile
+const pages = fs.readdirSync('reports').filter((f) => /^lighthouse-page-.+\.json$/.test(f)).sort()
+  .map((f) => lighthouse(`reports/${f}`));
+const EXPECTED_PAGES = 8;
+if (pages.length !== EXPECTED_PAGES) failures.push(`Lighthouse measured ${pages.length} other pages, expected ${EXPECTED_PAGES}`);
+for (const [name, res] of [['mobile', mobile], ['desktop', desktop], ...(roMobile ? [['Romanian page mobile', roMobile]] : []),
+  ...pages.map((p) => [`${p.path} mobile`, p])]) {
   for (const [k, min] of Object.entries(THRESHOLDS)) {
     if (!(res[k] >= min)) failures.push(`Lighthouse ${name} ${k} is ${res[k]}, needs ${min}`);
   }
@@ -67,7 +74,7 @@ const quality = {
   runUrl: process.env.GITHUB_RUN_ID ? `${server}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}` : '',
   playwright,
   axe,
-  lighthouse: { mobile, desktop, roMobile, mobileRuns: mobileRuns.length, note: 'Measured in CI on the built site before upload; canonical audit skipped because the page is served from localhost.' },
+  lighthouse: { mobile, desktop, roMobile, pages, mobileRuns: mobileRuns.length, note: 'Measured in CI on the built site before upload; canonical audit skipped because the page is served from localhost.' },
   thresholds: THRESHOLDS,
   passed: failures.length === 0,
 };
@@ -85,6 +92,7 @@ const summary = [
   row(`Mobile (median of ${mobileRuns.length})`, mobile),
   row('Desktop', desktop),
   ...(roMobile ? [row('Romanian page (/ro/), mobile', roMobile)] : []),
+  ...pages.map((p) => row(`${p.path}, mobile`, p)),
   '',
   failures.length ? `**Failed:**\n${failures.map((f) => `- ${f}`).join('\n')}` : 'All thresholds met.',
 ].join('\n');

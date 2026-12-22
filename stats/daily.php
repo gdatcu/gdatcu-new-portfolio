@@ -1,18 +1,22 @@
 <?php
-// Daily visit report, run once a day by a cPanel cron job (see README, "Daily report").
-// Emails yesterday's numbers and, when a token is set up, copies the month's data file to a
-// private GitHub repository and opens a GitHub issue with the same report (closing the
-// previous one). It never runs over the web.
+// Visit report, started once a day by a cPanel cron job (see README, "Visit report").
+// Weekly by default: Monday's run reports the previous Monday to Sunday and the other days
+// send nothing. With "frequency": "daily" in daily-config.json every run reports yesterday.
+// It emails the numbers and, when a token is set up, copies the month's data file to a private
+// GitHub repository and opens a GitHub issue with the same report (closing the previous one).
+// It never runs over the web.
 //
 // Settings live next to the data files (outside the public folder):
-//   daily-config.json  {"email": "...", "from": "...", "github_repo": "owner/name",
+//   daily-config.json  {"email": "...", "from": "...", "github_repo": "owner/name", "frequency": "weekly|daily",
 //                       "smtp": {"host": "localhost", "port": 465, "secure": "ssl|starttls|none",
 //                                "peer_name": "mail.example.com", "user": "..."}}
 //   github-token.txt   fine-grained token for that one repository (Contents + Issues: write)
 //   smtp-password.txt  password of the mailbox in "smtp.user" (the host disables PHP mail())
 //
-// Usage: php daily.php [YYYY-MM-DD]      (default: yesterday, Europe/Bucharest)
+// Usage: php daily.php [YYYY-MM-DD]   last day to report (default: yesterday, Europe/Bucharest).
+//        Weekly mode reports the 7 days ending on that day; with no date, only on Mondays.
 //        STATS_DRY_RUN=1 prints the email instead of sending anything (used by the CI test).
+//        STATS_TODAY=YYYY-MM-DD pretends today is that day (used by the CI test).
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') {
@@ -33,12 +37,24 @@ if (!is_array($cfg)) {
     exit(2);
 }
 $dry = getenv('STATS_DRY_RUN') === '1';
-$day = $argv[1] ?? date('Y-m-d', strtotime('yesterday 12:00'));
+$weekly = ($cfg['frequency'] ?? 'weekly') !== 'daily';
+$today = (string) (getenv('STATS_TODAY') ?: date('Y-m-d'));
+if (!isset($argv[1]) && $weekly && date('N', strtotime("$today 12:00")) !== '1') {
+    echo date('c') . " weekly report: nothing to send on $today (next one on Monday)\n";
+    exit(0);
+}
+$day = $argv[1] ?? date('Y-m-d', strtotime("$today 12:00 -1 day"));
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
     fwrite(STDERR, "usage: php daily.php [YYYY-MM-DD]\n");
     exit(2);
 }
 $month = substr($day, 0, 7);
+// The days this report covers: one day, or the 7 days ending on $day
+$period = [];
+for ($i = $weekly ? 6 : 0; $i >= 0; $i--) {
+    $period[] = date('Y-m-d', strtotime("$day 12:00 -$i days"));
+}
+$first = $period[0];
 
 $months = [];
 $load = static function (string $m) use (&$months): array {
@@ -57,6 +73,27 @@ $count = static function (array $row, string $ev, ?string $lang = null): int {
 };
 $nice = static fn(string $d): string => date('D j M Y', strtotime("$d 12:00"));
 $short = static fn(string $d): string => date('j M', strtotime("$d 12:00"));
+// "21–27 Dec 2026", "30 Nov – 6 Dec 2026", "28 Dec 2026 – 3 Jan 2027"
+$range = static function (string $a, string $b): string {
+    [$ta, $tb] = [strtotime("$a 12:00"), strtotime("$b 12:00")];
+    if (date('Y', $ta) !== date('Y', $tb)) {
+        return date('j M Y', $ta) . ' – ' . date('j M Y', $tb);
+    }
+    return date('M', $ta) === date('M', $tb)
+        ? date('j', $ta) . '–' . date('j M Y', $tb)
+        : date('j M', $ta) . ' – ' . date('j M Y', $tb);
+};
+// Adds up the counts of several days
+$sumRows = static function (array $days) use ($rowOf): array {
+    $sum = [];
+    foreach ($days as $d) {
+        foreach ($rowOf($d) as $k => $v) {
+            $sum[$k] = ($sum[$k] ?? 0) + (int) $v;
+        }
+    }
+    return $sum;
+};
+$plural = static fn(int $n, string $word): string => "$n $word" . ($n === 1 ? '' : 's');
 $top = static function (array $list, int $n = 8): string {
     arsort($list);
     $out = [];
@@ -73,8 +110,13 @@ $names = [
     'book' => 'Booking button clicks',
     'out' => 'Links to other sites',
 ];
-$row = $rowOf($day);
+$row = $sumRows($period);
 $views = $count($row, 'view');
+$before = [];
+foreach ($period as $d) {
+    $before[] = date('Y-m-d', strtotime("$d 12:00 -7 days"));
+}
+$prevLine = $weekly ? ['Previous week: ' . $plural($count($sumRows($before), 'view'), 'page view')] : [];
 
 $mtd = array_fill_keys(STATS_EVENTS, 0);
 foreach ($data['days'] ?? [] as $d => $r) {
@@ -97,20 +139,21 @@ $from = 'Where visitors came from this month: ' . $top($data['referrers'] ?? [])
 $out = 'Links followed this month: ' . $top($data['outbound'] ?? []);
 
 // Plain text for the email
-$text = ["georgedatcu.com visits on " . $nice($day), '', sprintf('%-24s %5s %5s %6s', '', 'EN', 'RO', 'Total')];
+$heading = $weekly ? 'georgedatcu.com visits, ' . $range($first, $day) : 'georgedatcu.com visits on ' . $nice($day);
+$text = [$heading, '', sprintf('%-24s %5s %5s %6s', '', 'EN', 'RO', 'Total')];
 foreach (STATS_EVENTS as $ev) {
     $text[] = sprintf('%-24s %5d %5d %6d', $names[$ev], $count($row, $ev, 'en'), $count($row, $ev, 'ro'), $count($row, $ev));
 }
-array_push($text, '', 'Page views, last 7 days: ' . implode(' · ', $week), "This month to $day: $monthLine", $from, $out);
+$text = array_merge($text, $prevLine, ['', 'Page views, last 7 days: ' . implode(' · ', $week), "This month to $day: $monthLine", $from, $out]);
 
 // Markdown for the GitHub issue
 $md = ["| | EN | RO | Total |", "|---|---:|---:|---:|"];
 foreach (STATS_EVENTS as $ev) {
     $md[] = sprintf('| %s | %d | %d | %d |', $names[$ev], $count($row, $ev, 'en'), $count($row, $ev, 'ro'), $count($row, $ev));
 }
-array_push($md, '', '**Page views, last 7 days:** ' . implode(' · ', $week), '', "**This month to $day:** $monthLine", '', $from, '', $out,
-    '', 'Counted in real browsers only: no robots, no automated tests, no cookies, no IP addresses.');
-$title = 'Visits on ' . $nice($day) . ": $views page view" . ($views === 1 ? '' : 's');
+$md = array_merge($md, $prevLine ? ['', $prevLine[0]] : [], ['', '**Page views, last 7 days:** ' . implode(' · ', $week), '', "**This month to $day:** $monthLine", '', $from, '', $out,
+    '', 'Counted in real browsers only: no robots, no automated tests, no cookies, no IP addresses.']);
+$title = ($weekly ? 'Visits, week of ' . $range($first, $day) : 'Visits on ' . $nice($day)) . ': ' . $plural($views, 'page view');
 
 function gh(string $token, string $method, string $path, ?array $body = null): array
 {
@@ -158,23 +201,27 @@ if ($repo !== '' && is_file($tokenFile)) {
         $ghNote = "GitHub: would save data/$month.json and open an issue in $repo (dry run)";
     } else {
         $errors = [];
-        if (is_file(stats_month_file($month))) {
-            $path = "/repos/$repo/contents/data/$month.json";
+        foreach (array_unique(array_map(static fn(string $d): string => substr($d, 0, 7), $period)) as $m) {
+            if (!is_file(stats_month_file($m))) {
+                continue;
+            }
+            $path = "/repos/$repo/contents/data/$m.json";
             [$s, $j] = gh($token, 'GET', $path);
             $put = ['message' => "data: visits up to $day",
-                'content' => base64_encode(json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n")];
+                'content' => base64_encode(json_encode($load($m), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n")];
             if ($s === 200 && isset($j['sha'])) {
                 $put['sha'] = $j['sha'];
             }
             [$s, $j] = gh($token, 'PUT', $path, $put);
             if ($s !== 200 && $s !== 201) {
-                $errors[] = "saving data/$month.json: HTTP $s " . ($j['message'] ?? '');
+                $errors[] = "saving data/$m.json: HTTP $s " . ($j['message'] ?? '');
             }
         }
         [$s, $list] = gh($token, 'GET', "/repos/$repo/issues?state=open&per_page=50");
         if ($s === 200) {
             foreach ($list as $issue) {
-                if (str_starts_with((string) ($issue['title'] ?? ''), 'Visits on ') && empty($issue['pull_request'])) {
+                $old = (string) ($issue['title'] ?? '');
+                if ((str_starts_with($old, 'Visits on ') || str_starts_with($old, 'Visits, week of ')) && empty($issue['pull_request'])) {
                     gh($token, 'PATCH', "/repos/$repo/issues/{$issue['number']}", ['state' => 'closed', 'state_reason' => 'completed']);
                 }
             }
@@ -192,7 +239,7 @@ if ($repo !== '' && is_file($tokenFile)) {
 $keyFile = $dir . '/report-key.txt';
 $report = is_file($keyFile) ? 'Full report: https://georgedatcu.com/stats/report.php?key=' . trim((string) file_get_contents($keyFile)) : '';
 $body = implode("\n", $text) . "\n\n" . $ghNote . "\n" . ($report !== '' ? "$report\n" : '');
-$subject = "georgedatcu.com: $views page view" . ($views === 1 ? '' : 's') . ' on ' . $short($day);
+$subject = 'georgedatcu.com: ' . $plural($views, 'page view') . ($weekly ? ', ' . $range($first, $day) : ' on ' . $short($day));
 $to = (string) ($cfg['email'] ?? '');
 
 if ($dry) {
@@ -289,5 +336,5 @@ if ($to !== '') {
     $sent = $err === '';
     $mailNote = $sent ? "mail=sent to $to" : "mail=NOT SENT ($err)";
 }
-echo date('c') . " $day views=$views $mailNote | $ghNote\n";
+echo date('c') . ' ' . ($weekly ? "$first..$day" : $day) . " views=$views $mailNote | $ghNote\n";
 exit($sent ? 0 : 1);

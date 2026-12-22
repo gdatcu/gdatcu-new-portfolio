@@ -196,8 +196,8 @@
         </article>
       </div>
 
-      <h3 class="table-title">Aplicații de exercițiu pentru QA <span class="muted">— folosite la cursurile și temele mele</span></h3>
-      <div class="table-scroll" role="region" aria-label="Aplicații de exercițiu pentru QA" tabindex="0">
+      <h3 class="table-title">Aplicații și laboratoare de exercițiu pentru QA <span class="muted">— folosite la cursurile și temele mele</span></h3>
+      <div class="table-scroll" role="region" aria-label="Aplicații și laboratoare de exercițiu pentru QA" tabindex="0">
         <table class="apps">
           <thead>
             <tr><th scope="col">Aplicație</th><th scope="col">Ce poți testa</th><th scope="col">Stack</th><th scope="col"><span class="sr">Linkuri</span></th></tr>
@@ -232,6 +232,12 @@
               <td>Acces bazat pe roluri pentru administratori, angajatori și candidați, cu specificație OpenAPI 3.0 și Swagger UI pentru contract testing.</td>
               <td class="mono">PHP MVC · OpenAPI 3.0 · Swagger UI</td>
               <td class="row-links"><a href="https://apps.qualiadept.eu/hapible/frontend/">Live<span class="sr"> hapible</span></a> <a href="https://github.com/gdatcu/hapible">Sursă<span class="sr"> hapible</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row">LLM Eval Gate Lab<span class="kind">Laborator de 2 ore</span></th>
+              <td>Construiești eval gate-ul care decide dacă o versiune mai ieftină de model poate fi livrată: un set golden, graderi pentru fapte, date personale și JSON, și un prag în CI. Nu ai nevoie de cheie de API.</td>
+              <td class="mono">Node.js · TypeScript · Vitest</td>
+              <td class="row-links"><a href="https://github.com/gdatcu/llm-eval-gate-lab">Sursă<span class="sr"> LLM Eval Gate Lab</span></a></td>
             </tr>
           </tbody>
         </table>
@@ -277,7 +283,7 @@
           </div>
           <dl>
             <div><dt class="mono">Situația</dt><dd>Un site static (HTML, CSS, JavaScript), urcat manual pe hosting, fără nicio verificare înainte sau după publicare.</dd></div>
-            <div><dt class="mono">Ce am făcut</dt><dd>Un pipeline în GitHub Actions rulează teste Playwright pe Chromium desktop și mobil și în Firefox și WebKit, o scanare de accesibilitate axe-core (WCAG 2.1 AA), verificări cu tastatura, o comparație de capturi de ecran și Lighthouse, pe ambele versiuni de limbă. Fișierele ajung pe server prin FTPS doar dacă trec toate, apoi aceleași teste rulează pe site-ul live, și din nou în fiecare dimineață.</dd></div>
+            <div><dt class="mono">Ce am făcut</dt><dd>Un pipeline în GitHub Actions rulează teste Playwright pe Chromium desktop și mobil și în Firefox și WebKit, o scanare de accesibilitate axe-core (WCAG 2.1 AA), verificări cu tastatura, o comparație de capturi de ecran și Lighthouse, pe fiecare pagină, în ambele limbi. Fișierele ajung pe server prin FTPS doar dacă trec toate, apoi aceleași teste rulează pe site-ul live, și din nou în fiecare dimineață.</dd></div>
             <div><dt class="mono">Rezultatul</dt><dd>Fiecare modificare e testată înainte să ajungă la vizitatori, iar rezultatele măsurate sunt publicate mai jos. Încă de la început, o verificare a arătat că fișierele fuseseră urcate într-un folder pe care site-ul nu îl servește, deși upload-ul raportase succes.</dd></div>
           </dl>
         </article>
@@ -475,9 +481,9 @@
       </div>
       <ol class="articles">
         <li>
-          <h3><a href="/articles/what-i-look-for-in-qa-and-java-candidates/" hreflang="en" lang="en">What I Look for in QA and Java Candidates Now That the Market Got Picky</a></h3>
+          <h3><a href="/ro/articles/ce-caut-la-candidatii-qa-si-java/">Ce caut la candidații QA și Java acum, când piața a devenit pretențioasă</a></h3>
           <p class="art-desc">Ce face diferența între „da” și „nu” la interviurile Java și QA acum, și cum te pregătești în două ore.</p>
-          <p class="art-meta mono">12 dec. 2026 · 5 min · pe acest site, în engleză</p>
+          <p class="art-meta mono">12 dec. 2026 · 5 min · pe acest site</p>
         </li>
         <li>
           <h3><a href="https://qualiadept.eu/ro/articles/career-radar-01-piata-qa-java-ai">Career Radar #01: Ce crește și ce se răcește pentru inginerii QA, Java și AI</a></h3>
@@ -522,7 +528,7 @@
   <footer class="site-footer">
     <div class="wrap footer-row mono">
       <span>© <span id="year">2026</span> George Datcu</span>
-      <a href="#top">Înapoi sus</a>
+      <span class="footer-links"><a href="/ro/confidentialitate/">Confidențialitate</a> <a href="#top">Înapoi sus</a></span>
     </div>
   </footer>
 

@@ -49,7 +49,9 @@ Every push runs [`deploy.yml`](.github/workflows/deploy.yml). Pushes that only c
      the Romanian page (language tags, hreflang both ways, language switch, no English left),
      and that the hero fits a 1280×720 screen with short headlines in both languages.
    - Runs axe-core (WCAG 2.1 AA) on both pages.
-   - Runs Lighthouse: 3 mobile runs (median) and 1 desktop run of `/`, plus 1 mobile run of `/ro/`.
+   - Runs Lighthouse: 3 mobile runs (median) and 1 desktop run of `/`, 1 mobile run of `/ro/`, and
+     1 mobile run of every other page (the article lists, the four articles, the two privacy pages).
+     Every page must meet the same thresholds; all scores are in `quality.json` (`lighthouse.pages`).
    - Fails the build if any test fails, any accessibility violation is found, or a Lighthouse
      score is below **80 performance / 95 accessibility / 95 best practices / 95 SEO**.
    - Writes `quality.json` and a summary table on the run page.
@@ -117,33 +119,21 @@ nothing is stored. Tested in `describe('not counting the owner’s visits')`.
 - Tested in CI by `tests/stats.test.sh` with PHP's built-in server: counting, refused events, other
   origins, robots, no IP stored, report key.
 
-### Daily report (email + private GitHub repo)
+### Visit report (weekly email + private GitHub repo)
 
-`stats/daily.php` runs once a day on the server (cPanel cron), not on GitHub, because the host's
-bot check sometimes blocks GitHub's runners. For the previous day it:
+`stats/daily.php` is started once a day on the server (cPanel cron), not on GitHub, because the
+host's bot check sometimes blocks GitHub's runners. It is **weekly** by default: on Mondays it
+reports the previous Monday to Sunday (totals, each day, the week before for comparison, the month
+so far), and on other days it only writes "nothing to send" to the log. For that week it:
 
-1. copies the month's data file to `data/YYYY-MM.json` in the private repo `gdatcu/georgedatcu-stats`;
-2. closes the previous "Visits on …" issue there and opens a new one with the day's table;
+1. copies the data file of each month the week touches to `data/YYYY-MM.json` in the private repo
+   `gdatcu/georgedatcu-stats`;
+2. closes the previous "Visits, week of …" (or older "Visits on …") issue there and opens a new one;
 3. emails the same report, with the link to the full report (key included).
 
+For a report every day instead, add `"frequency": "daily"` to `daily-config.json`.
+
 Settings, in `/home/zzspggvd/georgedatcu-stats/` (never in this public repo):
-
-## Articles on this site
-
-`/articles/` lists articles kept here in full; each article is `/articles/<slug>/index.html`, written
-as plain HTML with the same header, footer and stylesheet (`.article-head`, `.prose`, `.article-foot`).
-The first one, `what-i-look-for-in-qa-and-java-candidates`, is the LinkedIn article of 12 Dec 2026,
-copied word for word; its page says where it was first published and links there. The canonical
-address is the copy on this site. The Writing section on both home pages links to it.
-
-Romanian articles live under `/ro/articles/<slug>/` (`lang="ro"`, Romanian header and footer,
-`og-image-ro.jpg`), listed on `/ro/articles/`. Both lists show every article and mark the ones in the
-other language. The first is `plan-istqb-ctfl-30-zile`, the LinkedIn article of 5 Dec 2026.
-
-To add an article: copy the article folder, change the text and the `<head>` (title, description,
-canonical, `og:url`, JSON-LD), add it to `articles/index.html`, `sitemap.xml`, the `PAGES` list in
-`scripts/build.mjs` and the cache-busting lines in the deploy workflow. Tested: canonical, JSON-LD,
-sections, links, axe, no third-party requests, layout sweep 320–1440 px in three browsers.
 
 - `daily-config.json`: `{"email": "<address>", "github_repo": "gdatcu/georgedatcu-stats"}`
 - `github-token.txt`: a fine-grained token for that one repository only (Contents and Issues:
@@ -160,15 +150,51 @@ Cron job (cPanel → Cron Jobs). It runs every hour and only acts at 07:00 Bucha
 0 * * * *  [ "$(TZ=Europe/Bucharest date +\%H)" = "07" ] && /usr/local/bin/php /home/zzspggvd/public_html/stats/daily.php >> /home/zzspggvd/georgedatcu-stats/daily.log 2>&1
 ```
 
-Every run leaves one line in `daily.log` (sent or not, and why). To resend a day:
-`php stats/daily.php 2026-12-22`. The web server refuses `daily.php` (404 from the script, 403 from
+Every run leaves one line in `daily.log` (sent, not sent and why, or nothing to send today). To
+resend a report: `php stats/daily.php 2026-12-27` (the week ending on that day; one day in daily
+mode). The web server refuses `daily.php` (404 from the script, 403 from
 `stats/.htaccess`). Tested in CI with `STATS_DRY_RUN=1` (address, subject, EN/RO table, referrers,
-last 7 days, issue table, report link, token never printed, stops without settings) and with a fake
+last 7 days, issue table, report link, token never printed, stops without settings; weekly: week
+totals, previous week, silent on other days, Monday covers Monday to Sunday, a week across the new
+year — `STATS_TODAY` pretends today is a given date) and with a fake
 mail server, `tests/fake-smtp.php` (login, recipient, sender, subject, body, password never printed,
 an unreachable server and a disabled `mail()` are reported).
 
 GitHub does not email you about issues you open yourself (the token acts as you), so the email is
 the notification and the issues are the archive you can scroll back through.
+
+## Articles on this site
+
+Every article exists in English and in Romanian, linked to each other (`hreflang` both ways, the
+language switch in the header, `translationOfWork` / `workTranslation` in the JSON-LD):
+
+| English | Romanian | Original |
+|---|---|---|
+| `/articles/what-i-look-for-in-qa-and-java-candidates/` | `/ro/articles/ce-caut-la-candidatii-qa-si-java/` | English, LinkedIn 12 Dec 2026 |
+| `/articles/istqb-ctfl-30-day-plan/` | `/ro/articles/plan-istqb-ctfl-30-zile/` | Romanian, LinkedIn 5 Dec 2026 |
+
+Originals are copied word for word and say where they were first published; translations say they
+are translated and link to the original. The canonical address is the copy on this site. `/articles/`
+and `/ro/articles/` list the articles in their own language, newest first. Pages are plain HTML with
+the same header, footer and stylesheet (`.article-head`, `.prose`, `.article-foot`); QualiAdept links
+point to the version in the page's language.
+
+To add an article: copy an article folder in both languages, change the text and the `<head>`
+(title, description, canonical, `hreflang` pair, `og:url`, JSON-LD), add both to the two lists,
+`sitemap.xml`, the `PAGES` list in `scripts/build.mjs`, the page lists in the deploy workflow
+(cache busting, required files, Lighthouse) and `SUBPAGES`/`PAIRS` in `tests/site.spec.mjs`.
+Tested: canonical, hreflang pairs, JSON-LD, sections, links, a translation has the same sections,
+list items and links as its original, axe, no third-party requests, Lighthouse, layout sweep
+320–1440 px in three browsers.
+
+## Privacy page
+
+`/privacy/` and `/ro/confidentialitate/`, linked from the footer of every page. They say what the
+visit counter records (daily totals, referring and linked site names) and what it doesn't (IP
+addresses, cookies, browser details), what Hostico's server logs keep, how email and Cal.com
+bookings are handled, and how to opt out (`?nocount`). If the counter, the booking tool or the host
+changes, update both pages. A test reads `stats/hit.php` and fails if it starts reading IP
+addresses or setting cookies, so the page can't silently stop being true.
 
 ## Writing section
 
