@@ -119,6 +119,14 @@ not copy them. QualiAdept articles link to the page's language; the LinkedIn pie
 English and is marked "în engleză" on the Romanian page. To change the list, edit the `articles`
 list in both `index.html` files. Tested: five items, links out, language, "all articles" link.
 
+## Recommendations section
+
+"Recommendations" / "Recomandări" (between About and Writing) quotes five LinkedIn recommendations,
+copied word for word and only shortened (a cut is marked with …). The Romanian page keeps them in
+English (`lang="en"`) and says so. No client or employer names, same as the case studies. To change
+them, edit the `quotes` list in both `index.html` files and the `people` list in
+`tests/site.spec.mjs`. Tested: order of sections, five quotes, names, language, no client names, link.
+
 ## Booking link
 
 The "Book a 30-minute call" button in Contact opens <https://cal.com/georgedatcu/30min>

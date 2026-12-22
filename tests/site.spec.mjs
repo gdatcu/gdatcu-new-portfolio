@@ -298,7 +298,7 @@ test.describe('Romanian page', () => {
 
   test('has the same sections and track record as the English page', async ({ page }) => {
     await page.goto('/ro/');
-    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'writing', 'contact']) {
+    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'recommendations', 'writing', 'contact']) {
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     }
     await expect(page.locator('.tests li')).toHaveCount(6);
@@ -424,6 +424,33 @@ test.describe('writing', () => {
   }
 });
 
+test.describe('recommendations', () => {
+  const people = ['Kseniia Zakharova', 'George Petre', 'Torben Ralfs', 'Olexandr Krykn', 'Sebastian Toader'];
+  for (const [path, lang, more] of [['/', 'en', 'All recommendations on LinkedIn'], ['/ro/', 'ro', 'Toate recomandările, pe LinkedIn']]) {
+    test(`shows five quotes with who wrote them, between About and Writing (${path})`, async ({ page }) => {
+      await page.goto(path);
+      const ids = await page.locator('main > section[id]').evaluateAll((s) => s.map((e) => e.id));
+      expect(ids.indexOf('recommendations'), 'right after About').toBe(ids.indexOf('about') + 1);
+      expect(ids.indexOf('writing'), 'right before Writing').toBe(ids.indexOf('recommendations') + 1);
+      const items = page.locator('#recommendations .quotes li');
+      await expect(items).toHaveCount(people.length);
+      for (let i = 0; i < people.length; i++) {
+        await expect(items.nth(i).locator('blockquote')).toContainText(/“.{40,}”/);
+        await expect(items.nth(i).locator('figcaption strong')).toHaveText(people[i]);
+        await expect(items.nth(i).locator('.quote-meta')).toContainText(/ · 20\d\d$/);
+        // quotes stay in the words they were written in, so the Romanian page marks them as English
+        if (lang === 'ro') await expect(items.nth(i).locator('blockquote')).toHaveAttribute('lang', 'en');
+      }
+      // the case studies name no client, so neither do the quotes
+      await expect(page.locator('#recommendations')).not.toContainText(/Deutsche|Bank/i);
+      if (lang === 'ro') await expect(page.locator('#recommendations .quotes-note')).toContainText('în engleză');
+      const link = page.locator('#recommendations .quotes-more a');
+      await expect(link).toHaveText(more);
+      await expect(link).toHaveAttribute('href', 'https://www.linkedin.com/in/georgedatcu/details/recommendations/');
+    });
+  }
+});
+
 test.describe('services', () => {
   for (const [path, label] of [['/', 'How it works:'], ['/ro/', 'Cum lucrăm:']]) {
     test(`each service says how the work goes, and Engineering links to the reference framework (${path})`, async ({ page }) => {
@@ -479,7 +506,7 @@ test.describe('without JavaScript', () => {
 
   test('all content is visible', async ({ page }) => {
     await page.goto('/');
-    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'writing', 'contact']) {
+    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'recommendations', 'writing', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
     await expect(page.locator('.tests li')).toHaveCount(6);
