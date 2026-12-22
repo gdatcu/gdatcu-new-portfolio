@@ -100,7 +100,17 @@ test.describe('home page', () => {
         maxRedirects: 10, timeout: 30_000, failOnStatusCode: false,
         headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 link-check' },
       }).catch((e) => e);
-      if (res instanceof Error) { broken.push(`${url}: no answer (${res.message.split('\n')[0]})`); continue; }
+      if (res instanceof Error) {
+        // Some sites (Yahoo Finance) send more header data than Node's HTTP client accepts
+        // ("Header overflow"). A visitor's browser opens them fine, so check those in the browser.
+        const viaBrowser = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 }).catch((e) => e);
+        if (viaBrowser && !(viaBrowser instanceof Error) && viaBrowser.status() < 400) continue;
+        if (viaBrowser && !(viaBrowser instanceof Error) && [403, 429, 999].includes(viaBrowser.status())) {
+          unchecked.push(`${url} (HTTP ${viaBrowser.status()} in the browser)`); continue;
+        }
+        broken.push(`${url}: no answer (${res.message.split('\n')[0]})`);
+        continue;
+      }
       // LinkedIn answers automated requests with 999, rate limits answer 429, and some sites (Skillab) block
       // data-centre IPs with 403. None of these says the link is broken for a visitor.
       if ([403, 429, 999].includes(res.status())) { unchecked.push(`${url} (HTTP ${res.status()})`); continue; }
