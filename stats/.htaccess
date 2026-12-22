@@ -1,3 +1,3 @@
-<Files "lib.php">
+<FilesMatch "^(lib|daily)\.php$">
   Require all denied
-</Files>
+</FilesMatch>

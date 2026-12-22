@@ -36,3 +36,24 @@ expect "report without key is hidden"   "$(curl -s -o /dev/null -w '%{http_code}
 KEY="$(tr -d '\n' < "$STATS_DIR/report-key.txt")"
 expect "report with a wrong key"        "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8091/stats/report.php?key=wrong")" 404
 curl -s "http://127.0.0.1:8091/stats/report.php?key=$KEY" | grep -q "linkedin.com — 1" && echo "ok  report shows the counts"
+
+# Daily report (run by cron on the server): dry run prints the email and the issue instead of sending
+expect "daily report cannot be run over the web" "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/stats/daily.php)" 404
+echo '{"email": "test@example.com", "github_repo": "gdatcu/example-stats"}' > "$STATS_DIR/daily-config.json"
+echo 'not-a-real-token' > "$STATS_DIR/github-token.txt"
+OUT="$(STATS_DRY_RUN=1 php stats/daily.php "$(TZ=Europe/Bucharest date +%F)")"
+has() { if ! grep -Eq -- "$2" <<< "$OUT"; then echo "::error::daily report: $1"; echo "$OUT"; exit 1; fi; echo "ok  daily report: $1"; }
+has "goes to the configured address"        '^To: test@example\.com$'
+has "subject gives the page views"          '^Subject: georgedatcu\.com: 2 page views on '
+has "table splits English and Romanian"     '^Page views +1 +1 +2$'
+has "counts email clicks and links out"     '^Email link clicks +1 +0 +1$'
+has "lists where visitors came from"        'Where visitors came from this month: .*linkedin\.com 1'
+has "lists the last 7 days"                 '^Page views, last 7 days: .*: 2$'
+has "would update the private repo"        'would save data/[0-9-]+\.json and open an issue in gdatcu/example-stats'
+has "links the full report with its key"   "Full report: https://georgedatcu\\.com/stats/report\\.php\\?key=$KEY"
+has "issue has a Markdown table"           '^\| Page views \| 1 \| 1 \| 2 \|$'
+grep -q 'not-a-real-token' <<< "$OUT" && { echo "::error::daily report shows the GitHub token"; exit 1; }
+echo "ok  daily report never shows the token"
+rm -f "$STATS_DIR/daily-config.json"
+if php stats/daily.php > /dev/null 2>&1; then echo "::error::daily report ran without settings"; exit 1; fi
+echo "ok  daily report stops when daily-config.json is missing"

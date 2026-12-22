@@ -237,7 +237,7 @@ jobs:
 
       - name: Check that the required files exist
         run: |
-          for f in .htaccess stats/hit.php stats/report.php stats/lib.php stats/.htaccess index.html ro/index.html styles.css script.js portrait.jpg portrait-480.jpg portrait-480.webp portrait-640.webp portrait-960.webp og-image.jpg favicon.ico 404.html robots.txt sitemap.xml fonts/archivo-latin-400.woff2; do
+          for f in .htaccess stats/hit.php stats/report.php stats/lib.php stats/daily.php stats/.htaccess index.html ro/index.html styles.css script.js portrait.jpg portrait-480.jpg portrait-480.webp portrait-640.webp portrait-960.webp og-image.jpg favicon.ico 404.html robots.txt sitemap.xml fonts/archivo-latin-400.woff2; do
             test -f "$f" || { echo "::error::$f is missing from the repo"; exit 1; }
           done
 
