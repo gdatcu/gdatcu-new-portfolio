@@ -5,8 +5,11 @@
 // previous one). It never runs over the web.
 //
 // Settings live next to the data files (outside the public folder):
-//   daily-config.json  {"email": "...", "github_repo": "owner/name"}
+//   daily-config.json  {"email": "...", "from": "...", "github_repo": "owner/name",
+//                       "smtp": {"host": "localhost", "port": 465, "secure": "ssl|starttls|none",
+//                                "peer_name": "mail.example.com", "user": "..."}}
 //   github-token.txt   fine-grained token for that one repository (Contents + Issues: write)
+//   smtp-password.txt  password of the mailbox in "smtp.user" (the host disables PHP mail())
 //
 // Usage: php daily.php [YYYY-MM-DD]      (default: yesterday, Europe/Bucharest)
 //        STATS_DRY_RUN=1 prints the email instead of sending anything (used by the CI test).
@@ -17,6 +20,11 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 require __DIR__ . '/lib.php';
+// Anything unexpected still leaves one line in daily.log instead of failing silently
+set_exception_handler(static function (Throwable $e): void {
+    echo date('c') . ' ERROR: ' . $e->getMessage() . "\n";
+    exit(1);
+});
 
 $dir = stats_dir();
 $cfg = json_decode((string) @file_get_contents($dir . '/daily-config.json'), true);
@@ -191,12 +199,95 @@ if ($dry) {
     echo "To: $to\nSubject: $subject\n\n$body\n--- issue ---\n$title\n" . implode("\n", $md) . "\n";
     exit(0);
 }
-$sent = false;
-if ($to !== '') {
-    $sender = (string) ($cfg['from'] ?? 'me@georgedatcu.com');
-    $headers = "From: georgedatcu.com stats <$sender>\r\nMIME-Version: 1.0\r\n"
-        . "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
-    $sent = mail($to, $subject, $body, $headers, '-f' . $sender);
+
+// Sends one plain-text message by logging in to a mail server, like an email app does.
+// Returns '' when the server accepted it, otherwise what went wrong (never the password).
+function smtp_send(array $c, string $from, string $to, string $subject, string $body): string
+{
+    $host = (string) ($c['host'] ?? 'localhost');
+    $port = (int) ($c['port'] ?? 465);
+    $secure = (string) ($c['secure'] ?? 'ssl');
+    $ctx = stream_context_create(['ssl' => [
+        'peer_name' => (string) ($c['peer_name'] ?? $host), 'verify_peer' => true, 'verify_peer_name' => true,
+    ]]);
+    $remote = ($secure === 'ssl' ? 'ssl://' : 'tcp://') . "$host:$port";
+    $s = @stream_socket_client($remote, $errno, $errstr, 20, STREAM_CLIENT_CONNECT, $ctx);
+    if ($s === false) {
+        return "cannot connect to $remote" . ($errstr !== '' ? ": $errstr" : '');
+    }
+    stream_set_timeout($s, 20);
+    $talk = static function (?string $line, string $expect, string $label) use ($s): void {
+        if ($line !== null) {
+            fwrite($s, $line . "\r\n");
+        }
+        $reply = '';
+        while (($l = fgets($s, 1024)) !== false) {
+            $reply .= $l;
+            if (strlen($l) < 4 || $l[3] !== '-') {
+                break;
+            }
+        }
+        if (!str_starts_with($reply, $expect)) {
+            throw new RuntimeException("$label: " . ($reply === '' ? 'no answer' : trim($reply)));
+        }
+    };
+    $domain = substr(strrchr($from, '@') ?: '@localhost', 1);
+    try {
+        $talk(null, '220', 'greeting');
+        $talk("EHLO $domain", '250', 'EHLO');
+        if ($secure === 'starttls') {
+            $talk('STARTTLS', '220', 'STARTTLS');
+            if (!stream_socket_enable_crypto($s, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
+                throw new RuntimeException('STARTTLS: the TLS handshake failed');
+            }
+            $talk("EHLO $domain", '250', 'EHLO');
+        }
+        if ((string) ($c['user'] ?? '') !== '') {
+            $talk('AUTH LOGIN', '334', 'login');
+            $talk(base64_encode((string) $c['user']), '334', 'login (user name)');
+            $talk(base64_encode((string) ($c['password'] ?? '')), '235', 'login (password rejected?)');
+        }
+        $talk("MAIL FROM:<$from>", '250', 'sender');
+        $talk("RCPT TO:<$to>", '250', 'recipient');
+        $talk('DATA', '354', 'DATA');
+        $talk(implode("\r\n", [
+            'Date: ' . date('r'),
+            "From: georgedatcu.com stats <$from>",
+            "To: <$to>",
+            'Subject: =?UTF-8?B?' . base64_encode($subject) . '?=',
+            'Message-ID: <' . bin2hex(random_bytes(10)) . "@$domain>",
+            'MIME-Version: 1.0',
+            'Content-Type: text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding: base64',
+            '',
+            rtrim(chunk_split(base64_encode($body), 76, "\r\n")),
+        ]) . "\r\n.", '250', 'message');
+    } catch (RuntimeException $e) {
+        fclose($s);
+        return $e->getMessage();
+    }
+    fwrite($s, "QUIT\r\n");
+    fclose($s);
+    return '';
 }
-echo date('c') . " $day views=$views mail=" . ($sent ? 'sent' : 'NOT SENT') . " | $ghNote\n";
+
+$sender = (string) ($cfg['from'] ?? 'me@georgedatcu.com');
+$sent = false;
+$mailNote = 'mail=NOT SENT (no "email" in daily-config.json)';
+if ($to !== '') {
+    if (is_array($cfg['smtp'] ?? null)) {
+        $pwFile = $dir . '/smtp-password.txt';
+        $smtp = $cfg['smtp'] + ['password' => is_file($pwFile) ? trim((string) file_get_contents($pwFile)) : ''];
+        $err = smtp_send($smtp, $sender, $to, $subject, $body);
+    } elseif (function_exists('mail')) {
+        $headers = "From: georgedatcu.com stats <$sender>\r\nMIME-Version: 1.0\r\n"
+            . "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+        $err = mail($to, $subject, $body, $headers, '-f' . $sender) ? '' : 'mail() returned false';
+    } else {
+        $err = 'PHP mail() is disabled on this server; add "smtp" to daily-config.json';
+    }
+    $sent = $err === '';
+    $mailNote = $sent ? "mail=sent to $to" : "mail=NOT SENT ($err)";
+}
+echo date('c') . " $day views=$views $mailNote | $ghNote\n";
 exit($sent ? 0 : 1);

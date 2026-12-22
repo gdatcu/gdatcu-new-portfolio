@@ -127,16 +127,23 @@ Settings, in `/home/zzspggvd/georgedatcu-stats/` (never in this public repo):
 - `github-token.txt`: a fine-grained token for that one repository only (Contents and Issues:
   read and write). When it expires, the email says "GitHub update FAILED"; the email itself still
   arrives. Without the token file the script only sends the email.
+- `smtp-password.txt`: password of the `stats@georgedatcu.com` mailbox. Hostico disables PHP's
+  `mail()`, so the script logs in to the mail server like an email app does. In the config:
+  `"from": "stats@georgedatcu.com", "smtp": {"host": "localhost", "port": 465, "secure": "ssl",
+  "peer_name": "mail.georgedatcu.com", "user": "stats@georgedatcu.com"}`.
 
-Cron job (cPanel → Cron Jobs, once a day at 07:00):
+Cron job (cPanel → Cron Jobs). It runs every hour and only acts at 07:00 Bucharest time:
 
 ```
-php /home/zzspggvd/public_html/stats/daily.php >> /home/zzspggvd/georgedatcu-stats/daily.log 2>&1
+0 * * * *  [ "$(TZ=Europe/Bucharest date +\%H)" = "07" ] && /usr/local/bin/php /home/zzspggvd/public_html/stats/daily.php >> /home/zzspggvd/georgedatcu-stats/daily.log 2>&1
 ```
 
-To resend a day: `php stats/daily.php 2026-12-22`. The web server refuses `daily.php` (404 from the
-script, 403 from `stats/.htaccess`). Tested in CI with `STATS_DRY_RUN=1`: address, subject, EN/RO
-table, referrers, last 7 days, issue table, report link, token never printed, stops without settings.
+Every run leaves one line in `daily.log` (sent or not, and why). To resend a day:
+`php stats/daily.php 2026-12-22`. The web server refuses `daily.php` (404 from the script, 403 from
+`stats/.htaccess`). Tested in CI with `STATS_DRY_RUN=1` (address, subject, EN/RO table, referrers,
+last 7 days, issue table, report link, token never printed, stops without settings) and with a fake
+mail server, `tests/fake-smtp.php` (login, recipient, sender, subject, body, password never printed,
+an unreachable server and a disabled `mail()` are reported).
 
 GitHub does not email you about issues you open yourself (the token acts as you), so the email is
 the notification and the issues are the archive you can scroll back through.

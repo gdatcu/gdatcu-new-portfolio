@@ -57,3 +57,34 @@ echo "ok  daily report never shows the token"
 rm -f "$STATS_DIR/daily-config.json"
 if php stats/daily.php > /dev/null 2>&1; then echo "::error::daily report ran without settings"; exit 1; fi
 echo "ok  daily report stops when daily-config.json is missing"
+
+# Sending: the host disables PHP mail(), so the report logs in to a mail server (a fake one here)
+rm -f "$STATS_DIR/github-token.txt"
+echo 'secret-smtp-pass' > "$STATS_DIR/smtp-password.txt"
+echo '{"email": "test@example.com", "from": "stats@example.com", "smtp": {"host": "127.0.0.1", "port": 2525, "secure": "none", "user": "stats@example.com"}}' > "$STATS_DIR/daily-config.json"
+php tests/fake-smtp.php 2525 "$STATS_DIR/smtp.txt" &
+SMTP_PID=$!
+sleep 0.5
+SENT="$(php stats/daily.php "$(TZ=Europe/Bucharest date +%F)")" || { echo "::error::daily report: sending failed: $SENT"; exit 1; }
+wait "$SMTP_PID"
+GOT="$(cat "$STATS_DIR/smtp.txt")"
+MSG="$(cat "$STATS_DIR/smtp.txt.msg")"
+sent() { if ! grep -Eq -- "$2" <<< "$3"; then echo "::error::daily email: $1"; echo "$3"; exit 1; fi; echo "ok  daily email: $1"; }
+sent "log line says it was sent"             'mail=sent to test@example\.com' "$SENT"
+sent "logs in with the mailbox and password" '^login user=stats@example\.com pass=secret-smtp-pass$' "$GOT"
+sent "goes to the configured address"        '^RCPT TO:<test@example\.com>' "$GOT"
+sent "comes from the report mailbox"         '^From: georgedatcu\.com stats <stats@example\.com>' "$MSG"
+SUBJ="$(grep -m1 '^Subject: ' <<< "$MSG" | tr -d '\r' | sed -E 's/^Subject: =\?UTF-8\?B\?(.*)\?=$/\1/' | base64 -d)"
+sent "subject gives the page views"          '^georgedatcu\.com: 2 page views on ' "$SUBJ"
+BODY="$(tr -d '\r' < "$STATS_DIR/smtp.txt.msg" | sed '1,/^$/d' | base64 -d)"
+sent "body has the EN/RO table"              '^Page views +1 +1 +2$' "$BODY"
+sent "body links the full report"            'report\.php\?key=' "$BODY"
+grep -q 'secret-smtp-pass' <<< "$SENT" && { echo "::error::daily report shows the mail password"; exit 1; }
+echo "ok  daily email: the password never appears in the log"
+
+echo '{"email": "test@example.com", "from": "stats@example.com", "smtp": {"host": "127.0.0.1", "port": 2599, "secure": "none"}}' > "$STATS_DIR/daily-config.json"
+if FAIL="$(php stats/daily.php "$(TZ=Europe/Bucharest date +%F)")"; then echo "::error::daily report claimed success with no mail server"; exit 1; fi
+sent "a mail server that does not answer is reported" 'mail=NOT SENT \(cannot connect to tcp://127\.0\.0\.1:2599' "$FAIL"
+echo '{"email": "test@example.com"}' > "$STATS_DIR/daily-config.json"
+if FAIL="$(php -d disable_functions=mail stats/daily.php "$(TZ=Europe/Bucharest date +%F)")"; then echo "::error::daily report claimed success with mail() disabled"; exit 1; fi
+sent "disabled mail() is reported, not silent" 'mail=NOT SENT \(PHP mail\(\) is disabled' "$FAIL"
