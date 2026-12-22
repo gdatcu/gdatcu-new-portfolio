@@ -37,9 +37,9 @@ KEY="$(tr -d '\n' < "$STATS_DIR/report-key.txt")"
 expect "report with a wrong key"        "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8091/stats/report.php?key=wrong")" 404
 curl -s "http://127.0.0.1:8091/stats/report.php?key=$KEY" | grep -q "linkedin.com — 1" && echo "ok  report shows the counts"
 
-# Daily report (run by cron on the server): dry run prints the email and the issue instead of sending
+# Visit report (run by cron on the server): dry run prints the email and the issue instead of sending
 expect "daily report cannot be run over the web" "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/stats/daily.php)" 404
-echo '{"email": "test@example.com", "github_repo": "gdatcu/example-stats"}' > "$STATS_DIR/daily-config.json"
+echo '{"email": "test@example.com", "github_repo": "gdatcu/example-stats", "frequency": "daily"}' > "$STATS_DIR/daily-config.json"
 echo 'not-a-real-token' > "$STATS_DIR/github-token.txt"
 OUT="$(STATS_DRY_RUN=1 php stats/daily.php "$(TZ=Europe/Bucharest date +%F)")"
 has() { if ! grep -Eq -- "$2" <<< "$OUT"; then echo "::error::daily report: $1"; echo "$OUT"; exit 1; fi; echo "ok  daily report: $1"; }
@@ -54,6 +54,20 @@ has "links the full report with its key"   "Full report: https://georgedatcu\\.c
 has "issue has a Markdown table"           '^\| Page views \| 1 \| 1 \| 2 \|$'
 grep -q 'not-a-real-token' <<< "$OUT" && { echo "::error::daily report shows the GitHub token"; exit 1; }
 echo "ok  daily report never shows the token"
+
+# Weekly (the default): Monday's run covers the previous Monday to Sunday, other days send nothing
+echo '{"email": "test@example.com", "github_repo": "gdatcu/example-stats"}' > "$STATS_DIR/daily-config.json"
+OUT="$(STATS_DRY_RUN=1 php stats/daily.php "$(TZ=Europe/Bucharest date +%F)")"
+has "weekly: subject gives the week's page views" '^Subject: georgedatcu\.com: 2 page views, '
+has "weekly: table adds up the 7 days"            '^Page views +1 +1 +2$'
+has "weekly: compares with the previous week"     '^Previous week: 0 page views$'
+has "weekly: issue title names the week"          '^Visits, week of .+: 2 page views$'
+OUT="$(STATS_DRY_RUN=1 STATS_TODAY=2026-12-23 php stats/daily.php)"
+has "weekly: sends nothing on other days"         'nothing to send on 2026-12-23 \(next one on Monday\)'
+OUT="$(STATS_DRY_RUN=1 STATS_TODAY=2026-12-28 php stats/daily.php)"
+has "weekly: Monday covers Monday to Sunday"      '^Subject: georgedatcu\.com: [0-9]+ page views?, 21–27 Dec 2026$'
+OUT="$(STATS_DRY_RUN=1 STATS_TODAY=2027-01-04 php stats/daily.php)"
+has "weekly: a week across the new year"          '^Subject: georgedatcu\.com: [0-9]+ page views?, 28 Dec 2026 – 3 Jan 2027$'
 rm -f "$STATS_DIR/daily-config.json"
 if php stats/daily.php > /dev/null 2>&1; then echo "::error::daily report ran without settings"; exit 1; fi
 echo "ok  daily report stops when daily-config.json is missing"
@@ -61,7 +75,7 @@ echo "ok  daily report stops when daily-config.json is missing"
 # Sending: the host disables PHP mail(), so the report logs in to a mail server (a fake one here)
 rm -f "$STATS_DIR/github-token.txt"
 echo 'secret-smtp-pass' > "$STATS_DIR/smtp-password.txt"
-echo '{"email": "test@example.com", "from": "stats@example.com", "smtp": {"host": "127.0.0.1", "port": 2525, "secure": "none", "user": "stats@example.com"}}' > "$STATS_DIR/daily-config.json"
+echo '{"email": "test@example.com", "from": "stats@example.com", "frequency": "daily", "smtp": {"host": "127.0.0.1", "port": 2525, "secure": "none", "user": "stats@example.com"}}' > "$STATS_DIR/daily-config.json"
 php tests/fake-smtp.php 2525 "$STATS_DIR/smtp.txt" &
 SMTP_PID=$!
 sleep 0.5
