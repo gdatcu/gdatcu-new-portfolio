@@ -5,6 +5,8 @@ on:
     branches: ["**"]
     paths-ignore:
       - "README.md"
+      - "AGENTS.md"
+      - ".agents/**"
   workflow_dispatch:
 
 permissions:
@@ -296,6 +298,8 @@ jobs:
             **/reports/**
             **/test-results/**
             README.md
+            AGENTS.md
+            **/.agents/**
             package.json
             package-lock.json
             playwright.config.mjs
