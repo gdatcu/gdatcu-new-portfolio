@@ -20,7 +20,7 @@ Hard rules:
 
 ## How to test a branch
 ```bash
-git fetch origin
+git fetch origin main <branch>
 git checkout <branch>             # reading a branch is fine
 bash scripts/check.sh             # quick: PHP syntax, visit counter, build, Playwright desktop + mobile
 bash scripts/check.sh full        # also the layout sweep and Firefox / iPhone WebKit (use for bigger changes)
@@ -29,6 +29,14 @@ git diff origin/main...HEAD       # the change to review
 - `scripts/agent-setup.sh` prepares a fresh machine (`.agents/environment.json` runs it automatically).
 - `scripts/check.sh` restores every file the build rewrites, so the working tree stays clean.
 - **Lighthouse and the screenshot comparison run only in CI** (pinned runner image). Do not run them here and never update the reference screenshots.
+
+## Use the plan's usage carefully
+- Do what the prompt asks. Explore other files or suggest a refactor only when it is needed to explain a failure or a finding, and say why.
+- Start with `git diff --stat`, then read only the changed files.
+- Run the quick check unless the prompt says "full". Do not re-run steps that passed; if something fails, re-run only the failing test (`npx playwright test <file> -g "<name>"`).
+- Do not open the browser, use helpers or subagents, or start `/swarm` unless the prompt asks for a visual check.
+- Keep reports short, with only the relevant log lines.
+- If a failure is still unclear after 2 attempts, stop and report what you found.
 
 ## What to review
 - **EN/RO parity.** Every page has its pair in the other language, with `hreflang` both ways and a working language switch. Both versions have the same sections.
@@ -59,4 +67,6 @@ Result: PASS | FAIL
 
 ### Not checked
 - what you could not run, and why
+
+Model fit: <model> / <effort>: enough | lighter would do | needs stronger, and why (one line)
 ```

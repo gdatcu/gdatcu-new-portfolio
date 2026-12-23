@@ -21,6 +21,8 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
 fi
 
 export CI=1
+# Always test the local build, never a remote site
+unset BASE_URL LIVE
 RESULTS=()
 FAILED=0
 
