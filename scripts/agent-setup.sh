@@ -17,9 +17,12 @@ fi
 # Node.js 22 is what CI uses
 node -v || echo "WARN: Node.js is missing"
 
-npm install --no-audit --no-fund
+FAIL=0
+# No lock file: the repo does not track one, and it would leave the working tree dirty
+npm install --no-audit --no-fund --no-package-lock || { echo "ERROR: npm install failed"; FAIL=1; }
 # Browsers for the quick and full checks; without system packages if apt is not available
-npx playwright install --with-deps chromium firefox webkit || npx playwright install chromium firefox webkit
+npx playwright install --with-deps chromium firefox webkit || npx playwright install chromium firefox webkit || { echo "ERROR: Playwright browsers could not be installed"; FAIL=1; }
 
 echo "--- Tool versions"
 node -v; npx playwright --version; php -v | head -n 1 || echo "WARN: PHP is not available, the visit counter tests will fail"
+exit $FAIL
