@@ -39,7 +39,18 @@ jobs:
       - name: Install test tools
         run: npm install --no-audit --no-fund
 
+      - name: Playwright version and runner image (cache key)
+        id: pw
+        run: |
+          echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageOS" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}-chromium
       - name: Install Chromium for Playwright
+        # On a cache hit the browsers are already there: this only installs the system packages
         run: npx playwright install --with-deps chromium
 
       - name: Stamp the build
@@ -147,7 +158,18 @@ jobs:
       - name: Install test tools
         run: npm install --no-audit --no-fund
 
+      - name: Playwright version and runner image (cache key)
+        id: pw
+        run: |
+          echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageOS" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}-all
       - name: Install Chromium, Firefox and WebKit
+        # On a cache hit the browsers are already there: this only installs the system packages
         run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Stamp the build (same placeholder files as the test job)
@@ -342,8 +364,21 @@ jobs:
         if: steps.probe.outputs.blocked != 'true'
         run: npm install --no-audit --no-fund
 
+      - name: Playwright version and runner image (cache key)
+        if: steps.probe.outputs.blocked != 'true'
+        id: pw
+        run: |
+          echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageOS" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browsers
+        if: steps.probe.outputs.blocked != 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}-chromium
       - name: Install Chromium for Playwright
         if: steps.probe.outputs.blocked != 'true'
+        # On a cache hit the browsers are already there: this only installs the system packages
         run: npx playwright install --with-deps chromium
 
       - name: Run the Playwright suite against the live site (also checks version.txt and quality.json)
