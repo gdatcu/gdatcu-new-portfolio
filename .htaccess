@@ -14,6 +14,9 @@ ErrorDocument 404 /404.html
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^www\.georgedatcu\.com\.?(:[0-9]+)?$ [NC]
   RewriteCond %{REQUEST_URI} !^/\.well-known/(acme-challenge|pki-validation|cpanel-dcv)/
+  # Only the browser's own request: a missing file under /.well-known/ makes Apache run these
+  # rules again for the internal ErrorDocument request (/404.html), which must stay a 404.
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteRule ^ https://georgedatcu.com%{REQUEST_URI} [R=301,L]
 </IfModule>
 

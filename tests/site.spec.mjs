@@ -982,9 +982,9 @@ test.describe('security', () => {
     const http = await request.get('http://www.georgedatcu.com/quiz/?from=http', { failOnStatusCode: false });
     expect(http.url()).toBe('https://georgedatcu.com/quiz/?from=http');
     expect(http.status()).toBe(200);
-    // Certificate checks on www are not redirected
+    // Certificate checks on www are not redirected: a missing one stays a plain 404 on www
     const acme = await request.get('https://www.georgedatcu.com/.well-known/acme-challenge/redirect-check', { maxRedirects: 0, failOnStatusCode: false });
-    expect(acme.status()).not.toBe(301);
+    expect(acme.status()).toBe(404);
   });
 });
 
