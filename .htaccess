@@ -6,6 +6,17 @@
 Options -Indexes
 ErrorDocument 404 /404.html
 
+# One address for the site: www.georgedatcu.com answers with a permanent redirect to the same
+# path and query on https://georgedatcu.com (also for plain http). Certificate checks under
+# /.well-known/ (AutoSSL, DCV) are left alone. tests/serve.mjs ignores these lines; the live
+# suite checks the redirect after every deploy ("www.georgedatcu.com redirects ...").
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\.georgedatcu\.com\.?(:[0-9]+)?$ [NC]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/(acme-challenge|pki-validation|cpanel-dcv)/
+  RewriteRule ^ https://georgedatcu.com%{REQUEST_URI} [R=301,L]
+</IfModule>
+
 <IfModule mod_headers.c>
   Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"
