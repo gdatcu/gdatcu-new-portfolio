@@ -970,6 +970,22 @@ test.describe('security', () => {
     const ht = await page.request.get('/.htaccess');
     expect(ht.status()).toBe(403);
   });
+
+  test('www.georgedatcu.com redirects to the same page on https://georgedatcu.com', async ({ request, isMobile }) => {
+    test.skip(!LIVE || isMobile, 'a server rule from .htaccess, checked on the live site once per run');
+    for (const path of ['/', '/ro/', '/quiz/?from=www&x=1', '/this-page-does-not-exist']) {
+      const res = await request.get(`https://www.georgedatcu.com${path}`, { maxRedirects: 0, failOnStatusCode: false });
+      expect(res.status(), path).toBe(301);
+      expect(res.headers()['location'], path).toBe(`https://georgedatcu.com${path}`);
+    }
+    // Plain http on www ends on the same page over https on the apex
+    const http = await request.get('http://www.georgedatcu.com/quiz/?from=http', { failOnStatusCode: false });
+    expect(http.url()).toBe('https://georgedatcu.com/quiz/?from=http');
+    expect(http.status()).toBe(200);
+    // Certificate checks on www are not redirected
+    const acme = await request.get('https://www.georgedatcu.com/.well-known/acme-challenge/redirect-check', { maxRedirects: 0, failOnStatusCode: false });
+    expect(acme.status()).not.toBe(301);
+  });
 });
 
 test.describe('site files', () => {
