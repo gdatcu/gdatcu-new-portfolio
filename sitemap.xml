@@ -74,4 +74,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://georgedatcu.com/quiz/"/>
     <xhtml:link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/quiz/"/>
   </url>
+  <url>
+    <loc>https://georgedatcu.com/learn/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://georgedatcu.com/learn/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/learn/"/>
+  </url>
+  <url>
+    <loc>https://georgedatcu.com/ro/learn/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://georgedatcu.com/learn/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/learn/"/>
+  </url>
 </urlset>

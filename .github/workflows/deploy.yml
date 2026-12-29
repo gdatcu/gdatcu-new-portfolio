@@ -8,6 +8,11 @@ on:
       - "AGENTS.md"
       - ".agents/**"
   workflow_dispatch:
+  # Once a day: if the Career Radar & Lab list of labs changed, test and deploy the site so the
+  # "Learn with me" lists pick up new labs by themselves (the "labs" job decides; most days it
+  # finds nothing new and every other job is skipped)
+  schedule:
+    - cron: "40 4 * * *"
 
 permissions:
   contents: read
@@ -23,8 +28,51 @@ env:
   UA: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 deploy-smoke-test"
 
 jobs:
+  labs:
+    name: New or changed labs since the last deploy
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Compare the published list of labs with the one on the live site
+        id: compare
+        env:
+          LABS_STRICT: "1"
+        run: |
+          # Strict: if the list can't be read, deploy nothing (never fall back to the older snapshot)
+          if ! now=$(node scripts/learn.mjs --hash); then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Labs not checked::The Career Radar & Lab list could not be read; nothing deployed today."
+            exit 0
+          fi
+          curl -sS -A "$UA" -o /tmp/live-labs.json "$SITE_URL/learn/labs.json?nc=$RANDOM" || true
+          # A missing file or a bot-protection page gives no hash, so it counts as changed
+          live=$(LABS_FILE=/tmp/live-labs.json node scripts/learn.mjs --hash 2> /dev/null || echo "none")
+          echo "Labs list: $now"
+          echo "Live site: $live"
+          if [ "$now" = "$live" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No new or changed labs: nothing to deploy."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "The labs changed (or the live list could not be read): testing and deploying."
+          fi
+
   test:
     name: Test (Playwright, axe, Lighthouse)
+    needs: labs
+    # Every push and manual run; a scheduled run only when the labs changed
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.labs.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -52,6 +100,22 @@ jobs:
       - name: Install Chromium for Playwright
         # On a cache hit the browsers are already there: this only installs the system packages
         run: npx playwright install --with-deps chromium
+
+      - name: Labs list unit tests (checks, escaping, fallback)
+        run: node --test tests/learn.test.mjs
+
+      - name: Build the "Learn with me" lists from the Career Radar & Lab list
+        env:
+          # A scheduled run deploys only a list it really read; a push may use the snapshot
+          LABS_STRICT: ${{ github.event_name == 'schedule' && '1' || '' }}
+        run: node scripts/learn.mjs
+
+      - name: Keep the tested list of labs for the deploy
+        uses: actions/upload-artifact@v6
+        with:
+          name: labs
+          path: learn/labs.json
+          retention-days: 30
 
       - name: Stamp the build
         run: |
@@ -139,6 +203,8 @@ jobs:
 
   browsers:
     name: Screenshots, layout sweep and other browsers
+    needs: labs
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.labs.outputs.changed == 'true') }}
     # Pinned runner image + pinned Playwright version, so screenshots render identically on every run
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -171,6 +237,13 @@ jobs:
       - name: Install Chromium, Firefox and WebKit
         # On a cache hit the browsers are already there: this only installs the system packages
         run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Build the "Learn with me" lists from a fixed fixture
+        # Fixed labs (the longest allowed texts), so a newly published lab never changes the
+        # approved screenshots; the real list is tested in the test job
+        env:
+          LABS_FILE: tests/fixtures/labs.json
+        run: node scripts/learn.mjs
 
       - name: Stamp the build (same placeholder files as the test job)
         run: |
@@ -242,7 +315,9 @@ jobs:
   deploy:
     name: Upload site over FTPS
     needs: [test, browsers]
-    if: github.ref == 'refs/heads/main'
+    # Spelled out because the "labs" job is skipped on pushes, and a skipped job further up would
+    # otherwise skip this one too
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.result == 'success' && needs.browsers.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -281,6 +356,17 @@ jobs:
         with:
           name: quality
           path: .
+
+      - name: Get the list of labs the test job tested
+        uses: actions/download-artifact@v7
+        with:
+          name: labs
+          path: learn
+
+      - name: Build the "Learn with me" lists from that same list
+        env:
+          LABS_FILE: learn/labs.json
+        run: node scripts/learn.mjs
 
       - name: Stamp the build (lets the live check prove the site updated)
         run: echo "$GITHUB_SHA" > version.txt
@@ -322,6 +408,7 @@ jobs:
             README.md
             AGENTS.md
             **/.agents/**
+            data/**
             package.json
             package-lock.json
             playwright.config.mjs
@@ -330,7 +417,7 @@ jobs:
   live-test:
     name: Test the live site
     needs: deploy
-    if: github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.deploy.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "labs": [
+    {
+      "id": "fixture-lab-01",
+      "number": 91,
+      "track": "QA",
+      "date": "2027-01-05",
+      "title_en": "Fixture lab 1: a deliberately long title that wraps onto two or three lines & keeps “quotes” escaped",
+      "title_ro": "Laborator de test 1: un titlu lung intenționat, care trece pe două sau trei rânduri, cu diacritice șțăîâ",
+      "summary_en": "A fixed summary used only by the screenshot and layout tests, so the reference images never change when a real lab is published. It is close to the 320-character limit to show the longest card the site has to handle, with a line that wraps at every width from 320 to 1440 pixels.",
+      "summary_ro": "Un rezumat fix, folosit doar de testele de capturi de ecran și de layout, ca imaginile de referință să nu se schimbe când apare un laborator real. Este aproape de limita de 320 de caractere, ca să arate cel mai lung card pe care îl are site-ul, pe toate lățimile.",
+      "learn_en": [
+        "First thing you learn, written long enough to wrap on a phone screen",
+        "Second thing you learn",
+        "Third thing you learn, also long enough to need a second line on small screens",
+        "Fourth thing"
+      ],
+      "learn_ro": [
+        "Primul lucru pe care îl înveți, destul de lung cât să treacă pe al doilea rând pe telefon",
+        "Al doilea lucru",
+        "Al treilea lucru, tot destul de lung cât să aibă nevoie de un al doilea rând",
+        "Al patrulea"
+      ],
+      "lesson_minutes": 75,
+      "lab_minutes": 120,
+      "lesson_url": "https://gdatcu.github.io/career-radar-lab/lessons/fixture-1/",
+      "repo_url": "https://github.com/gdatcu/fixture-lab-1",
+      "zip_url": "https://gdatcu.github.io/career-radar-lab/lessons/fixture-1/starter.zip",
+      "tags": [
+        "fixture"
+      ]
+    },
+    {
+      "id": "fixture-lab-02",
+      "number": 92,
+      "track": "AI",
+      "date": "2027-01-12",
+      "title_en": "Fixture lab 2: a deliberately long title that wraps onto two or three lines & keeps “quotes” escaped",
+      "title_ro": "Laborator de test 2: un titlu lung intenționat, care trece pe două sau trei rânduri, cu diacritice șțăîâ",
+      "summary_en": "A fixed summary used only by the screenshot and layout tests, so the reference images never change when a real lab is published. It is close to the 320-character limit to show the longest card the site has to handle, with a line that wraps at every width from 320 to 1440 pixels.",
+      "summary_ro": "Un rezumat fix, folosit doar de testele de capturi de ecran și de layout, ca imaginile de referință să nu se schimbe când apare un laborator real. Este aproape de limita de 320 de caractere, ca să arate cel mai lung card pe care îl are site-ul, pe toate lățimile.",
+      "learn_en": [
+        "First thing you learn, written long enough to wrap on a phone screen",
+        "Second thing you learn",
+        "Third thing you learn, also long enough to need a second line on small screens",
+        "Fourth thing"
+      ],
+      "learn_ro": [
+        "Primul lucru pe care îl înveți, destul de lung cât să treacă pe al doilea rând pe telefon",
+        "Al doilea lucru",
+        "Al treilea lucru, tot destul de lung cât să aibă nevoie de un al doilea rând",
+        "Al patrulea"
+      ],
+      "lesson_minutes": 45,
+      "lab_minutes": 90,
+      "lesson_url": "https://gdatcu.github.io/career-radar-lab/lessons/fixture-2/",
+      "repo_url": "https://github.com/gdatcu/fixture-lab-2",
+      "tags": [
+        "fixture"
+      ]
+    },
+    {
+      "id": "fixture-lab-03",
+      "number": 93,
+      "track": "Java",
+      "date": "2026-12-29",
+      "title_en": "Fixture lab 3: a deliberately long title that wraps onto two or three lines & keeps “quotes” escaped",
+      "title_ro": "Laborator de test 3: un titlu lung intenționat, care trece pe două sau trei rânduri, cu diacritice șțăîâ",
+      "summary_en": "A fixed summary used only by the screenshot and layout tests, so the reference images never change when a real lab is published. It is close to the 320-character limit to show the longest card the site has to handle, with a line that wraps at every width from 320 to 1440 pixels.",
+      "summary_ro": "Un rezumat fix, folosit doar de testele de capturi de ecran și de layout, ca imaginile de referință să nu se schimbe când apare un laborator real. Este aproape de limita de 320 de caractere, ca să arate cel mai lung card pe care îl are site-ul, pe toate lățimile.",
+      "learn_en": [
+        "First thing you learn, written long enough to wrap on a phone screen",
+        "Second thing you learn",
+        "Third thing you learn, also long enough to need a second line on small screens",
+        "Fourth thing"
+      ],
+      "learn_ro": [
+        "Primul lucru pe care îl înveți, destul de lung cât să treacă pe al doilea rând pe telefon",
+        "Al doilea lucru",
+        "Al treilea lucru, tot destul de lung cât să aibă nevoie de un al doilea rând",
+        "Al patrulea"
+      ],
+      "lesson_minutes": 60,
+      "lab_minutes": 120,
+      "lesson_url": "https://gdatcu.github.io/career-radar-lab/lessons/fixture-3/",
+      "repo_url": "https://github.com/gdatcu/fixture-lab-3",
+      "zip_url": "https://gdatcu.github.io/career-radar-lab/lessons/fixture-3/starter.zip",
+      "tags": [
+        "fixture"
+      ]
+    },
+    {
+      "id": "fixture-lab-04",
+      "number": 94,
+      "track": "QA",
+      "date": "2026-12-22",
+      "title_en": "Fixture lab 4: a deliberately long title that wraps onto two or three lines & keeps “quotes” escaped",
+      "title_ro": "Laborator de test 4: un titlu lung intenționat, care trece pe două sau trei rânduri, cu diacritice șțăîâ",
+      "summary_en": "A fixed summary used only by the screenshot and layout tests, so the reference images never change when a real lab is published. It is close to the 320-character limit to show the longest card the site has to handle, with a line that wraps at every width from 320 to 1440 pixels.",
+      "summary_ro": "Un rezumat fix, folosit doar de testele de capturi de ecran și de layout, ca imaginile de referință să nu se schimbe când apare un laborator real. Este aproape de limita de 320 de caractere, ca să arate cel mai lung card pe care îl are site-ul, pe toate lățimile.",
+      "learn_en": [
+        "First thing you learn, written long enough to wrap on a phone screen",
+        "Second thing you learn",
+        "Third thing you learn, also long enough to need a second line on small screens",
+        "Fourth thing"
+      ],
+      "learn_ro": [
+        "Primul lucru pe care îl înveți, destul de lung cât să treacă pe al doilea rând pe telefon",
+        "Al doilea lucru",
+        "Al treilea lucru, tot destul de lung cât să aibă nevoie de un al doilea rând",
+        "Al patrulea"
+      ],
+      "lesson_minutes": 90,
+      "lab_minutes": 150,
+      "lesson_url": "https://gdatcu.github.io/career-radar-lab/lessons/fixture-4/",
+      "repo_url": "https://github.com/gdatcu/fixture-lab-4",
+      "tags": [
+        "fixture"
+      ]
+    }
+  ]
+}

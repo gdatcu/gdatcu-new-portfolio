@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "about": "One entry per Career Radar & Lab lab, newest last or first (the site sorts by date). georgedatcu.com reads this file once a day at build time (scripts/learn.mjs in gdatcu/gdatcu-new-portfolio) and shows each lab as a card on /learn/ and /ro/learn/. Rules: lesson_url and zip_url on https://gdatcu.github.io/career-radar-lab/, repo_url on https://github.com/gdatcu/, track QA, Java or AI, no < or > in any text, learn_en and learn_ro with the same number of items (at most 4). A lab that breaks a rule is left out of the site.",
+  "labs": [
+    {
+      "id": "lab01-llm-eval-gate",
+      "number": 1,
+      "track": "QA",
+      "date": "2026-12-22",
+      "title_en": "LLM evals from zero, plus the eval-gate challenge",
+      "title_ro": "Evaluarea LLM de la zero, plus provocarea eval gate",
+      "summary_en": "Build the graders, the eval runner and the quality gate that decide whether a support bot can switch to a cheaper model. TypeScript and Vitest, recorded answers, no API key needed.",
+      "summary_ro": "Construiești graderele, rularea evaluărilor și quality gate-ul care decid dacă un bot de suport poate trece pe un model mai ieftin. TypeScript și Vitest, răspunsuri înregistrate, fără cheie API.",
+      "learn_en": [
+        "The six kinds of LLM evals, each with a QA analogy",
+        "Graders for PII, grounding and JSON shape",
+        "A CI gate that blocks a regression, and a short ship or no-ship decision"
+      ],
+      "learn_ro": [
+        "Cele șase tipuri de evaluări LLM, fiecare cu o analogie din QA",
+        "Gradere pentru date personale, grounding și formatul JSON",
+        "Un gate în CI care oprește o regresie și o decizie scurtă de livrare"
+      ],
+      "lesson_minutes": 75,
+      "lab_minutes": 120,
+      "lesson_url": "https://gdatcu.github.io/career-radar-lab/lessons/lab01-llm-eval-gate/",
+      "repo_url": "https://github.com/gdatcu/llm-eval-gate-lab",
+      "tags": [
+        "LLM evals",
+        "TypeScript",
+        "Vitest",
+        "CI"
+      ]
+    },
+    {
+      "id": "lab02-price-aggregator",
+      "number": 2,
+      "track": "Java",
+      "date": "2026-12-29",
+      "title_en": "Virtual threads, Java 21 to 25: a supplier price aggregator",
+      "title_ro": "Fire virtuale, Java 21–25: un agregator de prețuri de la furnizori",
+      "summary_en": "How virtual threads mount, block and pin, then a starter project to turn green: 1,000 products priced by 3 suppliers, with a concurrency limit and tests for each task. Maven, JDK 25, JUnit 5.",
+      "summary_ro": "Cum se montează, se blochează și se fixează (pinning) firele virtuale, apoi un proiect de pornire cu teste de făcut verzi: 1.000 de produse cu prețuri de la 3 furnizori, o limită de concurență și teste pentru fiecare cerință. Maven, JDK 25, JUnit 5.",
+      "learn_en": [
+        "Virtual threads against a fixed thread pool, measured",
+        "A Semaphore limit and ScopedValue request IDs, proven by tests",
+        "A JFR probe for pinning, with a test that shows it can fail"
+      ],
+      "learn_ro": [
+        "Fire virtuale comparate cu un pool fix de fire, măsurat",
+        "O limită cu Semaphore și ID-uri de cerere cu ScopedValue, dovedite prin teste",
+        "O sondă JFR pentru pinning, cu un test care arată că poate eșua"
+      ],
+      "lesson_minutes": 60,
+      "lab_minutes": 120,
+      "lesson_url": "https://gdatcu.github.io/career-radar-lab/lessons/java-virtual-threads/",
+      "repo_url": "https://github.com/gdatcu/lab02-price-aggregator",
+      "zip_url": "https://gdatcu.github.io/career-radar-lab/lessons/java-virtual-threads/lab02-price-aggregator-starter.zip",
+      "tags": [
+        "Java 25",
+        "virtual threads",
+        "JUnit 5",
+        "JFR"
+      ]
+    }
+  ]
+}

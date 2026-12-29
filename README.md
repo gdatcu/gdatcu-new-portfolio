@@ -271,6 +271,28 @@ paragraph from both `index.html` files. Clicks are counted as `book` by the visi
 Tests: the button and link in both languages, and (live checks only) that the Cal.com page loads and
 still says "Requires confirmation".
 
+## Learn with me (labs from Career Radar & Lab)
+
+`/learn/`, `/ro/learn/` and the "Learn with me" section on both home pages list the hands-on labs from
+[Career Radar & Lab](https://gdatcu.github.io/career-radar-lab/). Nobody edits this site per lab:
+
+- The list lives in the other repo, `gdatcu/career-radar-lab`, as `labs.json` (one entry per lab: track,
+  EN/RO title, summary and "you'll learn" bullets, lesson and lab minutes, lesson link, starter repo,
+  optional ZIP). The Career Radar & Lab agent adds an entry when it publishes a lab.
+- `scripts/learn.mjs` runs in the pipeline before `scripts/build.mjs`. It reads the list from GitHub Pages
+  (then raw GitHub), checks every value (https links to `gdatcu.github.io/career-radar-lab/` or
+  `github.com/gdatcu/` only, lengths, dates, no angle brackets), HTML-escapes it and writes plain HTML into
+  the `<!-- learn:page -->` / `<!-- learn:home -->` blocks. The browser never fetches anything from another
+  site, so the security policy stays `'self'`. A lab that fails a check is left out with a warning.
+- If the list can't be read on a push, the committed snapshot `data/labs.json` is used (warning in the run).
+  Refresh the snapshot now and then by copying `labs.json` from the other repo.
+- `deploy.yml` also runs every morning (`schedule`). Its first job compares the list's hash with the live
+  `/learn/labs.json`; only when they differ does it test and deploy, so a new lab is live within a day. A
+  scheduled run never falls back to the snapshot (`LABS_STRICT=1`).
+- The screenshot and layout tests build from the fixed `tests/fixtures/labs.json` (longest allowed texts),
+  so a new lab never changes the approved screenshots. The test job and the deploy use the same real list
+  (passed on as an artifact). Unit tests: `node --test tests/learn.test.mjs`.
+
 ## Layout and visual tests
 
 A second job, **Screenshots, layout sweep and other browsers**, runs on every push next to the
@@ -294,7 +316,7 @@ the new reference images and commits them back to the branch (`test: reference s
 ### Styles are mobile-first
 
 `styles.css` starts with the phone layout. Larger screens only add rules inside
-`@media (min-width: 481px | 721px | 1041px)`. Never use `max-width` queries for layout: a
+`@media (min-width: 481px | 721px | 1041px)` (and `1240px` for the header navigation only). Never use `max-width` queries for layout: a
 desktop rule written later in the file must not be able to override the phone layout.
 
 Run locally: `npm run test:browsers` and `npm run test:visual` (reference images are made on
