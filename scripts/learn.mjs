@@ -76,9 +76,13 @@ function minutes(v, name) {
 // A link may only point into the Career Radar & Lab site or to a repository of gdatcu on GitHub
 export function checkUrl(v, name, kind) {
   if (typeof v !== 'string' || v.length > 300) throw new Error(`${name} must be a link`);
+  // new URL() silently drops leading spaces and control characters and any tab or newline inside,
+  // so the raw text is checked first, and must already be in the exact form the parser gives back
+  if (/[\u0000-\u0020\u007f]/.test(v)) throw new Error(`${name} contains a space or a control character`);
   let u;
   try { u = new URL(v); } catch { throw new Error(`${name} is not a valid link`); }
   if (u.protocol !== 'https:' || u.username || u.password || u.port) throw new Error(`${name} must be a plain https link`);
+  if (!v.startsWith(`${u.origin}/`)) throw new Error(`${name} must start with ${u.origin}/ exactly`);
   if (!/^[A-Za-z0-9._~/#%-]*$/.test(v.slice(u.origin.length))) throw new Error(`${name} has characters that are not allowed in a link`);
   if (kind === 'repo') {
     if (u.hostname !== 'github.com' || !/^\/gdatcu\/[A-Za-z0-9._-]+\/?$/.test(u.pathname) || u.search || u.hash) {

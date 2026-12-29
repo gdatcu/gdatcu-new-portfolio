@@ -48,6 +48,15 @@ test('links may only go to the Career Radar & Lab site or a gdatcu repository, o
   assert.equal(reason({ repo_url: 'https://github.com/gdatcu/some.repo_name-2' }), 'accepted');
 });
 
+test('links with spaces or control characters are refused, even where the URL parser would drop them', () => {
+  const ok = 'https://gdatcu.github.io/career-radar-lab/x/';
+  for (const url of [` ${ok}`, `${ok} `, `\u0001${ok}`, 'https://gdatcu\n.github.io/career-radar-lab/x/', 'https://gdatcu.github.io/career-radar-lab/\tx/',
+    'HTTPS://GDATCU.GITHUB.IO/career-radar-lab/x/', 'https://gdatcu.github.io:443/career-radar-lab/x/', 'https:gdatcu.github.io/career-radar-lab/x/']) {
+    assert.notEqual(reason({ lesson_url: url }), 'accepted', JSON.stringify(url));
+  }
+  assert.notEqual(reason({ repo_url: ' https://github.com/gdatcu/repo' }), 'accepted');
+});
+
 test('text with markup, control characters or the wrong length is refused', () => {
   assert.match(reason({ title_en: '<script>alert(1)</script>' }), /angle bracket/);
   assert.match(reason({ summary_ro: 'Un rezumat destul de lung <img src=x onerror=alert(1)>' }), /angle bracket/);
