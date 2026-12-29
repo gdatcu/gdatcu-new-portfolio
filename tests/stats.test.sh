@@ -32,10 +32,22 @@ php -r '
   if (str_contains(file_get_contents($argv[1]), "127.0.0.1")) { fwrite(STDERR, "an IP address was stored\n"); exit(1); }
 ' "$f" && echo "ok  counts, referrers and outbound links stored, robot and refused hits not counted, no IP stored"
 
+# A damaged month file is never replaced by an empty month
+cp "$f" "$f.bak"
+printf '{"days": {"2026-12-01": {"view:en"' > "$f"
+expect "damaged data file: the hit is refused" "$(post "$UA" "$STATS_ALLOW_ORIGIN" 'e=view&p=en')" 500
+expect "damaged data file is left as it was"   "$(cat "$f")" '{"days": {"2026-12-01": {"view:en"'
+mv "$f.bak" "$f"
+
 expect "report without key is hidden"   "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/stats/report.php)" 404
 KEY="$(tr -d '\n' < "$STATS_DIR/report-key.txt")"
 expect "report with a wrong key"        "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8091/stats/report.php?key=wrong")" 404
 curl -s "http://127.0.0.1:8091/stats/report.php?key=$KEY" | grep -q "linkedin.com — 1" && echo "ok  report shows the counts"
+cp "$STATS_DIR/report-key.txt" "$STATS_DIR/report-key.bak"
+: > "$STATS_DIR/report-key.txt"
+expect "empty key file: ?key= is refused" "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8091/stats/report.php?key=")" 404
+expect "empty key file: no key is refused" "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/stats/report.php)" 404
+mv "$STATS_DIR/report-key.bak" "$STATS_DIR/report-key.txt"
 
 # Visit report (run by cron on the server): dry run prints the email and the issue instead of sending
 expect "daily report cannot be run over the web" "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/stats/daily.php)" 404

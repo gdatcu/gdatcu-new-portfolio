@@ -47,8 +47,16 @@ if ($fh === false) {
     exit;
 }
 flock($fh, LOCK_EX);
-$data = json_decode((string) stream_get_contents($fh), true);
+$old = (string) stream_get_contents($fh);
+$data = json_decode($old, true);
 if (!is_array($data)) {
+    if (trim($old) !== '') {
+        // A damaged file is left as it is for a person to look at, never replaced by an empty month
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        http_response_code(500);
+        exit;
+    }
     $data = ['days' => [], 'referrers' => [], 'outbound' => []];
 }
 $day = date('Y-m-d');
@@ -71,9 +79,17 @@ if ($event === 'out') {
     $bump($data['outbound'], $host($in['t'] ?? ''));
 }
 
-ftruncate($fh, 0);
+// Encode first and write over the old content, so a failure never leaves an empty file behind
+$json = json_encode($data, JSON_PRETTY_PRINT);
+if ($json === false) {
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    http_response_code(500);
+    exit;
+}
 rewind($fh);
-fwrite($fh, json_encode($data, JSON_PRETTY_PRINT));
+fwrite($fh, $json);
+ftruncate($fh, strlen($json));
 fflush($fh);
 flock($fh, LOCK_UN);
 fclose($fh);
