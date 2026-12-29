@@ -13,8 +13,9 @@ if (!is_file($keyFile)) {
     file_put_contents($keyFile, bin2hex(random_bytes(16)) . "\n");
     @chmod($keyFile, 0600);
 }
-$key = trim((string) file_get_contents($keyFile));
-if (!is_string($_GET['key'] ?? null) || !hash_equals($key, $_GET['key'])) {
+$key = trim((string) @file_get_contents($keyFile));
+// An unreadable or damaged key file gives an empty or short key: then nobody gets in, not even with ?key=
+if (strlen($key) < 32 || !is_string($_GET['key'] ?? null) || !hash_equals($key, $_GET['key'])) {
     http_response_code(404);
     exit;
 }
