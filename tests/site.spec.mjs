@@ -312,7 +312,7 @@ test.describe('Romanian page', () => {
 
   test('has the same sections and track record as the English page', async ({ page }) => {
     await page.goto('/ro/');
-    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'recommendations', 'writing', 'contact']) {
+    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'recommendations', 'writing', 'learn', 'contact']) {
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     }
     await expect(page.locator('.tests li')).toHaveCount(6);
@@ -437,6 +437,85 @@ test.describe('writing', () => {
       await expect(moreLinks.nth(1)).toHaveAttribute('href', lang === 'ro' ? '/ro/articles/' : '/articles/');
     });
   }
+});
+
+// Learn with me: built from the Career Radar & Lab list at deploy time (scripts/learn.mjs), so these
+// tests check the shape and the rules, never a fixed number of labs: new labs appear by themselves.
+const LESSON_URL = /^https:\/\/gdatcu\.github\.io\/career-radar-lab\/[A-Za-z0-9._~\/#%-]*$/;
+const REPO_URL = /^https:\/\/github\.com\/gdatcu\/[A-Za-z0-9._-]+\/?$/;
+const LEARN = [
+  { path: '/learn/', home: '/', lang: 'en', h1: 'Learn with me', lesson: 'Lesson', repo: 'Starter repo', all: 'All labs' },
+  { path: '/ro/learn/', home: '/ro/', lang: 'ro', h1: 'Învață cu mine', lesson: 'Lecția', repo: 'Repo de pornire', all: 'Toate laboratoarele' },
+];
+const labsOn = (page) => page.locator('main .labs > li').evaluateAll((items) => items.map((li) => ({
+  id: li.id,
+  title: li.querySelector('h2 a, h3 a')?.getAttribute('href'),
+  date: li.querySelector('.art-meta time')?.getAttribute('datetime'),
+})));
+
+test.describe('learn with me', () => {
+  for (const l of LEARN) {
+    test(`lists the career labs newest first, each with a lesson and a starter repo on the allowed sites (${l.path})`, async ({ page }) => {
+      await page.goto(l.path);
+      await expect(page.locator('html')).toHaveAttribute('lang', l.lang);
+      await expect(page.locator('h1')).toHaveText(l.h1);
+      await expect(page.locator('.article-head .dek a')).toHaveAttribute('href', 'https://gdatcu.github.io/career-radar-lab/');
+      await expect(page.locator(`.page-nav a[aria-current="page"]`)).toHaveAttribute('href', l.path);
+      const items = page.locator('main .labs > li');
+      const n = await items.count();
+      expect(n, 'at least one lab').toBeGreaterThan(0);
+      for (let i = 0; i < n; i++) {
+        const item = items.nth(i);
+        await expect(item).toHaveAttribute('id', /^[a-z0-9][a-z0-9-]*$/);
+        const lesson = await item.locator('h2 a').getAttribute('href');
+        expect(lesson).toMatch(LESSON_URL);
+        await expect(item.locator('.art-desc')).not.toBeEmpty();
+        await expect(item.locator('.art-meta')).toContainText(/\d{4} · (QA|Java|AI) · Lab #\d{2,} · /);
+        const links = item.locator('.lab-links a');
+        await expect(links.nth(0)).toHaveAttribute('href', lesson);
+        await expect(links.nth(0)).toContainText(l.lesson);
+        await expect(links.nth(1)).toHaveAttribute('href', REPO_URL);
+        await expect(links.nth(1)).toContainText(l.repo);
+        for (const href of await item.locator('a').evaluateAll((a) => a.map((x) => x.getAttribute('href')))) {
+          expect(href, 'every lab link is a full https address on Career Radar & Lab or GitHub').toMatch(new RegExp(`${LESSON_URL.source}|${REPO_URL.source}`));
+        }
+        // lessons and repositories are in English: on the Romanian page every lab link says so
+        if (l.lang === 'ro') await expect(item.locator('a:not([hreflang="en"])')).toHaveCount(0);
+      }
+      const dates = (await labsOn(page)).map((x) => x.date);
+      expect(dates.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))).toBe(true);
+      expect(dates, 'newest first').toEqual([...dates].sort().reverse());
+    });
+
+    test(`the home page shows the newest labs and links to all of them (${l.home})`, async ({ page }) => {
+      await page.goto(l.path);
+      const all = await labsOn(page);
+      await page.goto(l.home);
+      const teaser = await page.locator('#learn .labs > li').evaluateAll((items) => items.map((li) => li.querySelector('h3 a').getAttribute('href')));
+      expect(teaser.length).toBe(Math.min(3, all.length));
+      expect(teaser).toEqual(all.slice(0, 3).map((x) => x.title));
+      await expect(page.locator('main .labs > li'), 'labs appear only in the Learn with me section').toHaveCount(teaser.length);
+      await expect(page.locator('#learn .writing-more a').first()).toHaveText(l.all);
+      await expect(page.locator('#learn .writing-more a').first()).toHaveAttribute('href', l.path);
+      await expect(page.locator('#siteNav a[href="#learn"]')).toHaveCount(1);
+    });
+  }
+
+  test('the English and Romanian pages list the same labs, in the same order', async ({ page }) => {
+    await page.goto('/learn/');
+    const en = await labsOn(page);
+    await page.goto('/ro/learn/');
+    expect(await labsOn(page)).toEqual(en);
+  });
+
+  test('the checked list of labs is published with the site, and matches the page', async ({ page }) => {
+    const { status, text } = await fetchText(page, '/learn/labs.json');
+    expect(status).toBe(200);
+    const data = JSON.parse(text);
+    expect(data.version).toBe(1);
+    await page.goto('/learn/');
+    expect((await labsOn(page)).map((x) => x.id)).toEqual(data.labs.map((x) => x.id));
+  });
 });
 
 test.describe('recommendations', () => {
@@ -910,7 +989,7 @@ test.describe('without JavaScript', () => {
 
   test('all content is visible', async ({ page }) => {
     await page.goto('/');
-    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'recommendations', 'writing', 'contact']) {
+    for (const id of ['services', 'work', 'cases', 'tested', 'academy', 'about', 'recommendations', 'writing', 'learn', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
     }
     await expect(page.locator('.tests li')).toHaveCount(6);

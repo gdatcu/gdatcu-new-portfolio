@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Învață cu mine — George Datcu</title>
+  <meta name="description" content="Laboratoare practice de George Datcu pentru QA automation, Java și AI engineering: pentru fiecare, o lecție interactivă și un repository de pornire cu teste.">
+  <link rel="canonical" href="https://georgedatcu.com/ro/learn/">
+  <link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/learn/">
+  <link rel="alternate" hreflang="en" href="https://georgedatcu.com/learn/">
+  <meta name="theme-color" content="#ffffff">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ro_RO">
+  <meta property="og:url" content="https://georgedatcu.com/ro/learn/">
+  <meta property="og:title" content="Învață cu mine — George Datcu">
+  <meta property="og:description" content="Laboratoare practice din Career Radar &amp; Lab: un trend, o lecție, un proiect care rulează.">
+  <meta property="og:image" content="https://georgedatcu.com/og-image-ro.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://georgedatcu.com/og-image-ro.jpg">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/archivo-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/archivo-latin-ext-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/archivo-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Sari la conținut</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="/ro/">George Datcu</a>
+      <nav class="page-nav" aria-label="Principal">
+        <a href="/ro/articles/">Articole</a>
+        <a href="/ro/learn/" aria-current="page">Învață cu mine</a>
+        <a href="/ro/#contact">Contact</a>
+        <a href="/learn/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap articles-page learn-page">
+    <header class="article-head">
+      <p class="label mono">Career Radar &amp; Lab</p>
+      <h1>Învață cu mine</h1>
+      <p class="dek">Laboratoare practice din <a href="https://gdatcu.github.io/career-radar-lab/" hreflang="en">Career Radar &amp; Lab</a>: un trend, o lecție, un proiect care rulează. Fiecare laborator începe cu o lecție interactivă și se termină cu un repository de pornire ale cărui teste le faci verzi. Lecțiile și laboratoarele sunt în engleză. Lista se actualizează singură când apare un laborator nou.</p>
+    </header>
+
+    <!-- learn:page -->
+    <ol class="articles labs">
+      <li id="lab02-price-aggregator">
+        <h2><a href="https://gdatcu.github.io/career-radar-lab/lessons/java-virtual-threads/" hreflang="en">Fire virtuale, Java 21–25: un agregator de prețuri de la furnizori</a></h2>
+        <p class="art-desc">Cum se montează, se blochează și se fixează (pinning) firele virtuale, apoi un proiect de pornire cu teste de făcut verzi: 1.000 de produse cu prețuri de la 3 furnizori, o limită de concurență și teste pentru fiecare cerință. Maven, JDK 25, JUnit 5.</p>
+        <p class="art-meta mono"><time datetime="2026-12-29">29 dec. 2026</time> · Java · Lab #02 · lecție 1 h · laborator 2 h</p>
+        <ul class="ticks lab-learn">
+          <li>Fire virtuale comparate cu un pool fix de fire, măsurat</li>
+          <li>O limită cu Semaphore și ID-uri de cerere cu ScopedValue, dovedite prin teste</li>
+          <li>O sondă JFR pentru pinning, cu un test care arată că poate eșua</li>
+        </ul>
+        <p class="lab-links"><a href="https://gdatcu.github.io/career-radar-lab/lessons/java-virtual-threads/" hreflang="en">Lecția<span class="sr">: Fire virtuale, Java 21–25: un agregator de prețuri de la furnizori</span></a> <a href="https://github.com/gdatcu/lab02-price-aggregator" hreflang="en">Repo de pornire<span class="sr">: Fire virtuale, Java 21–25: un agregator de prețuri de la furnizori</span></a> <a href="https://gdatcu.github.io/career-radar-lab/lessons/java-virtual-threads/lab02-price-aggregator-starter.zip" hreflang="en">ZIP de pornire<span class="sr">: Fire virtuale, Java 21–25: un agregator de prețuri de la furnizori</span></a></p>
+      </li>
+      <li id="lab01-llm-eval-gate">
+        <h2><a href="https://gdatcu.github.io/career-radar-lab/lessons/lab01-llm-eval-gate/" hreflang="en">Evaluarea LLM de la zero, plus provocarea eval gate</a></h2>
+        <p class="art-desc">Construiești graderele, rularea evaluărilor și quality gate-ul care decid dacă un bot de suport poate trece pe un model mai ieftin. TypeScript și Vitest, răspunsuri înregistrate, fără cheie API.</p>
+        <p class="art-meta mono"><time datetime="2026-12-22">22 dec. 2026</time> · QA · Lab #01 · lecție 1 h 15 min · laborator 2 h</p>
+        <ul class="ticks lab-learn">
+          <li>Cele șase tipuri de evaluări LLM, fiecare cu o analogie din QA</li>
+          <li>Gradere pentru date personale, grounding și formatul JSON</li>
+          <li>Un gate în CI care oprește o regresie și o decizie scurtă de livrare</li>
+        </ul>
+        <p class="lab-links"><a href="https://gdatcu.github.io/career-radar-lab/lessons/lab01-llm-eval-gate/" hreflang="en">Lecția<span class="sr">: Evaluarea LLM de la zero, plus provocarea eval gate</span></a> <a href="https://github.com/gdatcu/llm-eval-gate-lab" hreflang="en">Repo de pornire<span class="sr">: Evaluarea LLM de la zero, plus provocarea eval gate</span></a></p>
+      </li>
+    </ol>
+    <!-- /learn:page -->
+    <p class="writing-more"><a href="https://gdatcu.github.io/career-radar-lab/" hreflang="en">Toate lecțiile, pe Career Radar &amp; Lab</a> · <a href="/ro/#contact">Întreabă-mă despre un laborator</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row mono">
+      <span>© <span id="year">2026</span> George Datcu</span>
+      <span class="footer-links"><a href="/ro/confidentialitate/">Confidențialitate</a> <a href="#top">Înapoi sus</a></span>
+    </div>
+  </footer>
+
+  <script src="/script.js" defer></script>
+</body>
+</html>

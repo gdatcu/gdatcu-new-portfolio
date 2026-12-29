@@ -4,3 +4,5 @@ test-results/
 playwright-report/
 version.txt
 quality.json
+# Written by scripts/learn.mjs at build time
+learn/labs.json

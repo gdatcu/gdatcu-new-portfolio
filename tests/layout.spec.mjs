@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import { layoutProblems, pseudoLocalize, TEXT_SPACING_CSS } from './layout-checks.mjs';
 
 const PAGES = ['/', '/ro/'];
-const SWEEP = [...new Set([...Array.from({ length: 29 }, (_, i) => 320 + i * 40), 375, 390, 412, 721, 1040, 1041])].sort((a, b) => a - b);
+const SWEEP = [...new Set([...Array.from({ length: 29 }, (_, i) => 320 + i * 40), 375, 390, 412, 721, 1040, 1041, 1239, 1240])].sort((a, b) => a - b);
 const QUALITY = {
   commit: 'a'.repeat(40),
   generatedAt: '2026-12-19T20:00:00Z',
@@ -52,7 +52,7 @@ for (const path of PAGES) {
     test('open menu on phones and tablets', async ({ page }) => {
       await open(page, path, { width: 360 });
       const found = [];
-      for (const width of [360, 768, 1000]) {
+      for (const width of [360, 768, 1000, 1239]) {
         await page.setViewportSize({ width, height: 900 });
         await page.locator('#menuBtn').click();
         await expect(page.locator('#siteNav')).toBeVisible();
@@ -80,7 +80,7 @@ for (const path of PAGES) {
       test.setTimeout(90_000);
       await open(page, path);
       await page.evaluate(pseudoLocalize);
-      expect(await problemsAt(page, [320, 360, 390, 768, 1024, 1041, 1280, 1440])).toEqual([]);
+      expect(await problemsAt(page, [320, 360, 390, 768, 1024, 1041, 1240, 1280, 1440])).toEqual([]);
     });
 
     test('reflow at 200% and 400% zoom (WCAG 1.4.10)', async ({ page }) => {
@@ -92,7 +92,7 @@ for (const path of PAGES) {
     test('user text spacing (WCAG 1.4.12)', async ({ page }) => {
       await open(page, path);
       await page.addStyleTag({ content: TEXT_SPACING_CSS });
-      expect(await problemsAt(page, [320, 390, 768, 1041, 1280])).toEqual([]);
+      expect(await problemsAt(page, [320, 390, 768, 1041, 1240, 1280])).toEqual([]);
     });
   });
 }

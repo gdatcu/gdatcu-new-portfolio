@@ -3,7 +3,7 @@
 # Antigravity test agent, see AGENTS.md). Same steps as the CI "Test" job, without Lighthouse
 # and without deploying. Prepare the machine once with scripts/agent-setup.sh.
 #
-#   bash scripts/check.sh         quick: PHP syntax, visit counter, build, Playwright desktop + mobile
+#   bash scripts/check.sh         quick: PHP syntax, visit counter, labs list unit tests, build, Playwright desktop + mobile
 #   bash scripts/check.sh full    also the layout sweep and the site suite in Firefox and iPhone WebKit
 #
 # The build rewrites tracked files (inlined CSS, CSP hash, versioned links). They are restored
@@ -28,7 +28,7 @@ FAILED=0
 
 cleanup() {
   git checkout -- . 2> /dev/null
-  rm -f version.txt quality.json
+  rm -f version.txt quality.json learn/labs.json
 }
 trap cleanup EXIT
 
@@ -61,6 +61,9 @@ stamp_and_version() {
 
 step "PHP syntax (php -l)" php_syntax
 step "Visit counter tests (PHP)" bash tests/stats.test.sh
+step "Labs list: unit tests (checks, escaping, fallback)" node --test tests/learn.test.mjs
+# The committed snapshot, so this check never depends on the network (CI builds from the live list)
+step "Build the Learn with me lists (snapshot data/labs.json)" env LABS_FILE=data/labs.json node scripts/learn.mjs
 step "Stamp the build, version the CSS/JS links" stamp_and_version
 step "Build (inline the CSS, CSP hash)" node scripts/build.mjs
 step "Playwright + axe: desktop and mobile" npx playwright test --project=desktop --project=mobile

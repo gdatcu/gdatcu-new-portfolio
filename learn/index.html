@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn with me — George Datcu</title>
+  <meta name="description" content="Hands-on labs by George Datcu for QA automation, Java and AI engineering: an interactive lesson and a starter repository with tests for each one.">
+  <link rel="canonical" href="https://georgedatcu.com/learn/">
+  <link rel="alternate" hreflang="en" href="https://georgedatcu.com/learn/">
+  <link rel="alternate" hreflang="ro" href="https://georgedatcu.com/ro/learn/">
+  <meta name="theme-color" content="#ffffff">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:url" content="https://georgedatcu.com/learn/">
+  <meta property="og:title" content="Learn with me — George Datcu">
+  <meta property="og:description" content="Hands-on labs from Career Radar &amp; Lab: one trend, one lesson, one runnable project.">
+  <meta property="og:image" content="https://georgedatcu.com/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://georgedatcu.com/og-image.jpg">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/archivo-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/archivo-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href="/">George Datcu</a>
+      <nav class="page-nav" aria-label="Main">
+        <a href="/articles/">Articles</a>
+        <a href="/learn/" aria-current="page">Learn with me</a>
+        <a href="/#contact">Contact</a>
+        <a href="/ro/learn/" hreflang="ro" lang="ro">Română</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap articles-page learn-page">
+    <header class="article-head">
+      <p class="label mono">Career Radar &amp; Lab</p>
+      <h1>Learn with me</h1>
+      <p class="dek">Hands-on labs from <a href="https://gdatcu.github.io/career-radar-lab/">Career Radar &amp; Lab</a>: one trend, one lesson, one runnable project. Each lab starts with an interactive lesson and ends with a starter repository whose tests you turn green. This list updates itself when a new lab is published.</p>
+    </header>
+
+    <!-- learn:page -->
+    <ol class="articles labs">
+      <li id="lab02-price-aggregator">
+        <h2><a href="https://gdatcu.github.io/career-radar-lab/lessons/java-virtual-threads/">Virtual threads, Java 21 to 25: a supplier price aggregator</a></h2>
+        <p class="art-desc">How virtual threads mount, block and pin, then a starter project to turn green: 1,000 products priced by 3 suppliers, with a concurrency limit and tests for each task. Maven, JDK 25, JUnit 5.</p>
+        <p class="art-meta mono"><time datetime="2026-12-29">29 Dec 2026</time> · Java · Lab #02 · lesson 1 h · lab 2 h</p>
+        <ul class="ticks lab-learn">
+          <li>Virtual threads against a fixed thread pool, measured</li>
+          <li>A Semaphore limit and ScopedValue request IDs, proven by tests</li>
+          <li>A JFR probe for pinning, with a test that shows it can fail</li>
+        </ul>
+        <p class="lab-links"><a href="https://gdatcu.github.io/career-radar-lab/lessons/java-virtual-threads/">Lesson<span class="sr">: Virtual threads, Java 21 to 25: a supplier price aggregator</span></a> <a href="https://github.com/gdatcu/lab02-price-aggregator">Starter repo<span class="sr">: Virtual threads, Java 21 to 25: a supplier price aggregator</span></a> <a href="https://gdatcu.github.io/career-radar-lab/lessons/java-virtual-threads/lab02-price-aggregator-starter.zip">Starter ZIP<span class="sr">: Virtual threads, Java 21 to 25: a supplier price aggregator</span></a></p>
+      </li>
+      <li id="lab01-llm-eval-gate">
+        <h2><a href="https://gdatcu.github.io/career-radar-lab/lessons/lab01-llm-eval-gate/">LLM evals from zero, plus the eval-gate challenge</a></h2>
+        <p class="art-desc">Build the graders, the eval runner and the quality gate that decide whether a support bot can switch to a cheaper model. TypeScript and Vitest, recorded answers, no API key needed.</p>
+        <p class="art-meta mono"><time datetime="2026-12-22">22 Dec 2026</time> · QA · Lab #01 · lesson 1 h 15 min · lab 2 h</p>
+        <ul class="ticks lab-learn">
+          <li>The six kinds of LLM evals, each with a QA analogy</li>
+          <li>Graders for PII, grounding and JSON shape</li>
+          <li>A CI gate that blocks a regression, and a short ship or no-ship decision</li>
+        </ul>
+        <p class="lab-links"><a href="https://gdatcu.github.io/career-radar-lab/lessons/lab01-llm-eval-gate/">Lesson<span class="sr">: LLM evals from zero, plus the eval-gate challenge</span></a> <a href="https://github.com/gdatcu/llm-eval-gate-lab">Starter repo<span class="sr">: LLM evals from zero, plus the eval-gate challenge</span></a></p>
+      </li>
+    </ol>
+    <!-- /learn:page -->
+    <p class="writing-more"><a href="https://gdatcu.github.io/career-radar-lab/">All lessons on Career Radar &amp; Lab</a> · <a href="/#contact">Ask me about a lab</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row mono">
+      <span>© <span id="year">2026</span> George Datcu</span>
+      <span class="footer-links"><a href="/privacy/">Privacy</a> <a href="#top">Back to top</a></span>
+    </div>
+  </footer>
+
+  <script src="/script.js" defer></script>
+</body>
+</html>
