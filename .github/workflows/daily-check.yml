@@ -4,13 +4,28 @@ name: Daily live check
 # still allow the company that issues it, are the security headers still graded A+, and does the
 # live site still pass the functional, security and keyboard tests? GitHub emails the repository
 # owner when a scheduled run fails.
+# The host's bot protection sometimes serves a challenge page to one GitHub runner (about 1 run
+# in 4 in Dec 2026, depending on the runner, not the time). Then this run starts a new one, which
+# gets a fresh runner, up to 3 attempts in all; if all 3 are blocked, the last one fails.
+run-name: "Daily live check${{ inputs.attempt && inputs.attempt != '1' && format(' (attempt {0} of 3)', inputs.attempt) || '' }}"
 on:
   schedule:
     - cron: "17 5 * * *"   # 05:17 UTC = 07:17 in Bucharest in winter, 08:17 in summer
   workflow_dispatch:
+    inputs:
+      attempt:
+        description: "Attempt number (set by the automatic retry; leave at 1)"
+        type: choice
+        options: ["1", "2", "3"]
+        default: "1"
+      simulate_blocked:
+        description: "Test the retry: act as if the host blocked this runner (this attempt only)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: write   # to start the next attempt when the host blocks this runner
 
 env:
   SITE_URL: https://georgedatcu.com
@@ -68,19 +83,37 @@ jobs:
 
       - name: The site answers
         id: probe
+        env:
+          SIMULATE: ${{ inputs.simulate_blocked }}
         run: |
           code=$(curl -sS -o /tmp/body -w '%{http_code}' --max-time 30 -A "$UA" "$SITE_URL/version.txt?nc=$RANDOM") || { echo "::error::$SITE_URL did not answer"; exit 1; }
           if [ "$code" != "200" ]; then echo "::error::$SITE_URL/version.txt returned HTTP $code"; exit 1; fi
-          if grep -q wsidchk /tmp/body; then
+          if [ "$SIMULATE" = "true" ] || grep -q wsidchk /tmp/body; then
             echo "blocked=true" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Live tests skipped::The host's bot protection served a challenge page to the runner, so only the certificate and the answer were checked today."
-            echo "- Live tests: skipped (host bot protection)" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Runner blocked::The host's bot protection served a challenge page to this runner$([ "$SIMULATE" = "true" ] && echo ' (simulated)'), so the live tests did not run here."
           elif grep -Eq '^[0-9a-f]{40}$' /tmp/body; then
             echo "blocked=false" >> "$GITHUB_OUTPUT"
             echo "- Deployed commit: $(cut -c1-7 /tmp/body)" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::error::version.txt does not contain a commit id: $(head -c 80 /tmp/body)"; exit 1
           fi
+
+      - name: Blocked, so start the next attempt on a fresh runner (3 attempts in all)
+        if: steps.probe.outputs.blocked == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ inputs.attempt }}
+        run: |
+          # A new run gets a new runner, usually with another IP address, which the host lets through
+          case "$ATTEMPT" in 2) n=2 ;; 3) n=3 ;; *) n=1 ;; esac
+          if [ "$n" -ge 3 ]; then
+            echo "::error title=Live tests blocked 3 times::The host's bot protection blocked the runner on 3 attempts in a row, so the live site was not tested today."
+            echo "- Live tests: blocked on attempt $n of 3, not tested today" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          gh workflow run daily-check.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f attempt=$((n + 1))
+          echo "Started attempt $((n + 1)) of 3"
+          echo "- Live tests: blocked on attempt $n of 3, so attempt $((n + 1)) was started on a fresh runner" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Checkout
         if: steps.probe.outputs.blocked != 'true'
